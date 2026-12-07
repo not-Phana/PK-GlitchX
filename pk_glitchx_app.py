@@ -463,27 +463,35 @@ class PKGlitchXApp:
         self._start_preview_loop()
 
     def _load_preview_images(self, pack_dir):
-        self._photo_refs = []
-        self._busy_photos = []
+        if self._anim_job is not None:
+            self.root.after_cancel(self._anim_job)
+            self._anim_job = None
+
+        new_refs = []
+        new_busy = []
         files = ["normal.cur", "link.cur", "busy.ani", "grab.cur", "zoom-in.cur"]
         for (box, img_lbl, txt_lbl), fn in zip(self.preview_tiles, files):
+            p = os.path.join(pack_dir, fn)
+            if os.path.exists(p):
+                if fn.endswith(".ani"):
+                    frames, _, _ = decode_ani_frames_and_rates(p)
+                    for fr in frames:
+                        new_busy.append(ImageTk.PhotoImage(fr.resize((32, 32), Image.Resampling.NEAREST)))
+                    if new_busy:
+                        img_lbl.config(image=new_busy[0])
+                else:
+                    im = decode_cur_rgba(open(p, "rb").read()).resize((32, 32), Image.Resampling.NEAREST)
+                    ph = ImageTk.PhotoImage(im)
+                    new_refs.append(ph)
+                    img_lbl.config(image=ph)
             box.config(bg="#090a10")
             img_lbl.config(bg="#090a10")
             txt_lbl.config(bg="#090a10", fg="#cbd5e1")
-            p = os.path.join(pack_dir, fn)
-            if not os.path.exists(p):
-                continue
-            if fn.endswith(".ani"):
-                frames, _, _ = decode_ani_frames_and_rates(p)
-                for fr in frames:
-                    self._busy_photos.append(ImageTk.PhotoImage(fr.resize((32, 32), Image.Resampling.NEAREST)))
-                if self._busy_photos:
-                    img_lbl.config(image=self._busy_photos[0])
-            else:
-                im = decode_cur_rgba(open(p, "rb").read()).resize((32, 32), Image.Resampling.NEAREST)
-                ph = ImageTk.PhotoImage(im)
-                self._photo_refs.append(ph)
-                img_lbl.config(image=ph)
+
+        # Keep old references alive until after all labels switch to new PhotoImages
+        self._photo_refs = new_refs
+        self._busy_photos = new_busy
+        self._busy_idx = 0
 
     def _start_preview_loop(self):
         if self._anim_job is not None:
