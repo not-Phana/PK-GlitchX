@@ -68,6 +68,8 @@
   let animTimer = null;
   let animKey = null;
   let animFrame = 0;
+  let isDragging = false;
+  let dragKey = null;
 
   function activeMap() {
     return state.mode === "extras" ? EXTRAS_MAP : ALL_MAP;
@@ -197,6 +199,9 @@
       removeStyles();
       return;
     }
+    if (isDragging && dragKey) {
+      return;
+    }
     if (!(target instanceof Element)) {
       return;
     }
@@ -299,7 +304,24 @@
       applyCursorForTarget(e.target);
     }
   }, { passive: true, capture: true });
-  document.addEventListener("mousedown", (e) => applyCursorForTarget(e.target), { passive: true, capture: true });
-  document.addEventListener("mouseup", (e) => applyCursorForTarget(e.target), { passive: true, capture: true });
+  document.addEventListener("mousedown", (e) => {
+    applyCursorForTarget(e.target);
+    const kw = lastEl && lastEl.getAttribute("data-pk-cur");
+    if (kw === "grab" || kw === "grabbing" || kw === "move" || kw === "col-resize" || kw === "row-resize" || kw === "ns-resize" || kw === "ew-resize" || kw === "nwse-resize" || kw === "nesw-resize") {
+      isDragging = true;
+      dragKey = kw === "grab" ? "grabbing" : kw;
+      if (activeMap()[dragKey]) {
+        document.documentElement.setAttribute("data-pk-cur", dragKey);
+      }
+    }
+  }, { passive: true, capture: true });
+  document.addEventListener("mouseup", (e) => {
+    if (isDragging) {
+      isDragging = false;
+      dragKey = null;
+      document.documentElement.removeAttribute("data-pk-cur");
+    }
+    applyCursorForTarget(e.target);
+  }, { passive: true, capture: true });
   document.addEventListener("mouseleave", () => stopAnim(), { passive: true });
 })();
