@@ -27,8 +27,8 @@ namespace PKGlitchX
     {
         public const int GWL_HWNDPARENT = -8;
         public const int WM_WINDOWPOSCHANGED = 0x0047;
-        public const int WM_ENTERSIZEMOVE = 0x0231;
-        public const int WM_EXITSIZEMOVE = 0x0232;
+        public const int WM_ERASEBKGND = 0x0014;
+        public const int WM_MOUSEACTIVATE = 0x0021;
         public const int WM_NCHITTEST = 0x0084;
 
         public const int WS_POPUP = unchecked((int)0x80000000);
@@ -64,6 +64,15 @@ namespace PKGlitchX
 
         [StructLayout(LayoutKind.Sequential)]
         public struct RECT { public int Left, Top, Right, Bottom; }
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct WINDOWPOS
+        {
+            public IntPtr hwnd;
+            public IntPtr hwndInsertAfter;
+            public int x, y, cx, cy;
+            public uint flags;
+        }
 
         [StructLayout(LayoutKind.Sequential)]
         public struct ACCENT_POLICY
@@ -169,7 +178,8 @@ namespace PKGlitchX
         private readonly Drawing.Color _tint;
         private int _lastW = -1;
         private int _lastH = -1;
-        private bool _blurOnly = false;
+        private int _lastX = int.MinValue;
+        private int _lastY = int.MinValue;
 
         public GlassBackdrop(Drawing.Color tint)
         {
@@ -189,23 +199,36 @@ namespace PKGlitchX
             CreateHandle(cp);
             if (Handle == IntPtr.Zero) return false;
 
+            _lastX = x;
+            _lastY = y;
             int noRound = Native.DWMWCP_DONOTROUND;
             Native.DwmSetWindowAttribute(Handle, Native.DWMWA_WINDOW_CORNER_PREFERENCE, ref noRound, 4);
             UpdateRegion(poly, w, h);
-            Native.SetOwner(Handle, owner);
+            Native.SetOwner(owner, Handle);
             Native.ApplyAccent(Handle, Native.ACCENT_ENABLE_ACRYLICBLURBEHIND, _tint);
             Native.SetWindowPos(Handle, owner, x, y, w, h,
                 Native.SWP_NOACTIVATE | Native.SWP_NOOWNERZORDER | Native.SWP_SHOWWINDOW);
             return true;
         }
 
-        public void SetDragBlurMode(bool dragging)
+        protected override void WndProc(ref Forms.Message m)
         {
-            if (Handle == IntPtr.Zero || _blurOnly == dragging) return;
-            _blurOnly = dragging;
-            Native.ApplyAccent(Handle,
-                dragging ? Native.ACCENT_ENABLE_BLURBEHIND : Native.ACCENT_ENABLE_ACRYLICBLURBEHIND,
-                _tint);
+            if (m.Msg == Native.WM_NCHITTEST)
+            {
+                m.Result = (IntPtr)(-1);
+                return;
+            }
+            if (m.Msg == Native.WM_MOUSEACTIVATE)
+            {
+                m.Result = (IntPtr)3;
+                return;
+            }
+            if (m.Msg == Native.WM_ERASEBKGND)
+            {
+                m.Result = (IntPtr)1;
+                return;
+            }
+            base.WndProc(ref m);
         }
 
         public void UpdateRegion(Native.POINT[] poly, int w, int h)
@@ -222,30 +245,33 @@ namespace PKGlitchX
             }
         }
 
-        public void Sync(int x, int y, int w, int h, Native.POINT[] poly)
+        public void SyncMove(int x, int y)
         {
             if (Handle == IntPtr.Zero || !Native.IsWindow(Handle)) return;
-            UpdateRegion(poly, w, h);
-            Native.SetWindowPos(Handle, _owner, x, y, w, h,
-                Native.SWP_NOACTIVATE | Native.SWP_NOOWNERZORDER);
+            if (_lastX == x && _lastY == y) return;
+            _lastX = x;
+            _lastY = y;
+            Native.SetWindowPos(Handle, IntPtr.Zero, x, y, 0, 0,
+                Native.SWP_NOSIZE | Native.SWP_NOZORDER | Native.SWP_NOACTIVATE | Native.SWP_NOOWNERZORDER);
         }
 
-        public void SetVisible(bool visible)
+        public void SyncZOrderAndVisible(bool visible, int x, int y)
         {
-            if (Handle == IntPtr.Zero) return;
-            Native.SetWindowPos(Handle, _owner, 0, 0, 0, 0,
-                Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE | Native.SWP_NOOWNERZORDER | (visible ? Native.SWP_SHOWWINDOW : 0x0080u));
+            if (Handle == IntPtr.Zero || !Native.IsWindow(Handle)) return;
+            _lastX = x;
+            _lastY = y;
+            Native.SetWindowPos(Handle, _owner, x, y, 0, 0,
+                Native.SWP_NOSIZE | Native.SWP_NOACTIVATE | Native.SWP_NOOWNERZORDER | (visible ? Native.SWP_SHOWWINDOW : 0x0080u));
         }
 
         public void Dispose()
         {
             if (Handle != IntPtr.Zero)
             {
+                if (_owner != IntPtr.Zero && Native.IsWindow(_owner))
+                    Native.SetOwner(_owner, IntPtr.Zero);
                 if (Native.IsWindow(Handle))
-                {
-                    Native.SetOwner(Handle, IntPtr.Zero);
                     DestroyHandle();
-                }
             }
         }
     }
@@ -1903,20 +1929,17 @@ namespace PKGlitchX
             OnDragAreaDown(sender, e);
         }
 
+        private int _offsetPxX = 0;
+        private int _offsetPxY = 0;
+
         private void OnDragAreaDown(object sender, MouseButtonEventArgs e)
         {
             if (e.LeftButton != MouseButtonState.Pressed) return;
-            if (_backdrop != null) _backdrop.SetDragBlurMode(true);
             try
             {
                 DragMove();
             }
             catch { }
-            finally
-            {
-                if (_backdrop != null) _backdrop.SetDragBlurMode(false);
-                SyncBackdropPosition();
-            }
         }
 
         private void GetPanelScreenBounds(out int px, out int py, out int pw, out int ph, out Native.POINT[] poly)
@@ -1928,10 +1951,12 @@ namespace PKGlitchX
                 dpiX = src.CompositionTarget.TransformToDevice.M11;
                 dpiY = src.CompositionTarget.TransformToDevice.M22;
             }
+            _offsetPxX = (int)Math.Round(PanelX * dpiX);
+            _offsetPxY = (int)Math.Round(PanelY * dpiY);
             Native.RECT wr;
             Native.GetWindowRect(_hwnd, out wr);
-            px = wr.Left + (int)Math.Round(PanelX * dpiX);
-            py = wr.Top + (int)Math.Round(PanelY * dpiY);
+            px = wr.Left + _offsetPxX;
+            py = wr.Top + _offsetPxY;
             pw = (int)Math.Round(PanelW * dpiX);
             ph = (int)Math.Round(PanelH * dpiY);
 
@@ -1947,43 +1972,39 @@ namespace PKGlitchX
             }
         }
 
-        private void SyncBackdropPosition()
-        {
-            if (_backdrop == null || _hwnd == IntPtr.Zero) return;
-            if (WindowState == WindowState.Minimized)
-            {
-                _backdrop.SetVisible(false);
-                return;
-            }
-            int px, py, pw, ph;
-            Native.POINT[] poly;
-            GetPanelScreenBounds(out px, out py, out pw, out ph, out poly);
-            _backdrop.Sync(px, py, pw, ph, poly);
-        }
-
         private void OnSourceInitialized(object sender, EventArgs e)
         {
             _hwnd = new WindowInteropHelper(this).Handle;
             var src = HwndSource.FromHwnd(_hwnd);
             if (src != null) src.AddHook(WndProcHook);
 
-            // Prevent DWM rounded corners on main HWND too
             int noRound = Native.DWMWCP_DONOTROUND;
             Native.DwmSetWindowAttribute(_hwnd, Native.DWMWA_WINDOW_CORNER_PREFERENCE, ref noRound, 4);
 
-            // Create synchronized CAPRI GlassBackdrop (Acrylic ARGB(40, 52, 30, 36)) behind only panel polygon
             int px, py, pw, ph;
             Native.POINT[] poly;
             GetPanelScreenBounds(out px, out py, out pw, out ph, out poly);
             _backdrop = new GlassBackdrop(Drawing.Color.FromArgb(44, 34, 12, 18));
             _backdrop.Create(_hwnd, px, py, pw, ph, poly);
+
+            StateChanged += (s, ev) =>
+            {
+                if (_backdrop == null) return;
+                Native.RECT wr;
+                Native.GetWindowRect(_hwnd, out wr);
+                _backdrop.SyncZOrderAndVisible(WindowState != WindowState.Minimized, wr.Left + _offsetPxX, wr.Top + _offsetPxY);
+            };
         }
 
         private IntPtr WndProcHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
-            if (msg == Native.WM_WINDOWPOSCHANGED)
+            if (msg == Native.WM_WINDOWPOSCHANGED && _backdrop != null && lParam != IntPtr.Zero)
             {
-                SyncBackdropPosition();
+                var wp = (Native.WINDOWPOS)Marshal.PtrToStructure(lParam, typeof(Native.WINDOWPOS));
+                if ((wp.flags & Native.SWP_NOMOVE) == 0 && WindowState != WindowState.Minimized)
+                {
+                    _backdrop.SyncMove(wp.x + _offsetPxX, wp.y + _offsetPxY);
+                }
             }
             return IntPtr.Zero;
         }
