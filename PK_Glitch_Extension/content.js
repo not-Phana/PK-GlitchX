@@ -72,12 +72,18 @@
   let isDragging = false;
   let dragKey = null;
 
+  const THEME_DIRS = {
+    crimson: "cursors",
+    blue: "cursors_blue",
+    inferno: "cursors_inferno"
+  };
+
   function activeMap() {
     return state.mode === "extras" ? EXTRAS_MAP : ALL_MAP;
   }
 
   function cursorDir() {
-    return state.theme === "blue" ? "cursors_blue" : "cursors";
+    return THEME_DIRS[state.theme] || "cursors";
   }
 
   function isActiveOnPage() {
@@ -266,7 +272,7 @@
       state.mode = nextCfg.mode === "extras" ? "extras" : "all";
     }
     if ("theme" in nextCfg) {
-      state.theme = nextCfg.theme === "blue" ? "blue" : "crimson";
+      state.theme = THEME_DIRS[nextCfg.theme] ? nextCfg.theme : "crimson";
     }
     if ("disabledHosts" in nextCfg) {
       state.disabledHosts = Array.isArray(nextCfg.disabledHosts) ? nextCfg.disabledHosts : [];

@@ -21,6 +21,12 @@ import winreg
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 PACK_CRIMSON = os.path.join(APP_DIR, "PK_Glitch_Cursors")
 PACK_BLUE = os.path.join(APP_DIR, "PK_Glitch_Cursors_Blue")
+PACK_INFERNO = os.path.join(APP_DIR, "PK_Glitch_Cursors_Inferno")
+PACK_DIRS = {
+    "crimson": PACK_CRIMSON,
+    "blue": PACK_BLUE,
+    "inferno": PACK_INFERNO,
+}
 EXT_DIR = os.path.join(APP_DIR, "PK_Glitch_Extension")
 UI_HTML = os.path.join(APP_DIR, "desktop_ui.html")
 ACTIVE_DIR = os.path.join(os.environ.get("LOCALAPPDATA", APP_DIR), "PK_Glitch_Cursors_Active")
@@ -135,7 +141,8 @@ def save_settings(cfg):
 
 
 def apply_windows_cursors(theme_key="crimson", animations=True, speed=1.0):
-    src_dir = PACK_BLUE if theme_key == "blue" else PACK_CRIMSON
+    theme_key = theme_key if theme_key in PACK_DIRS else "crimson"
+    src_dir = PACK_DIRS[theme_key]
     if not os.path.isdir(src_dir):
         raise FileNotFoundError(f"Pack folder missing: {src_dir}")
 

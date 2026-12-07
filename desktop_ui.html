@@ -9,6 +9,7 @@
       --primary: #ff003c;
       --primary-grad: linear-gradient(90deg, #ff003c, #d9006c);
       --secondary: #00f0ff;
+      --sec-rgb: 0, 240, 255;
       --edge-l: #ee12e0;
       --glow: rgba(255, 0, 60, 0.45);
     }
@@ -16,8 +17,17 @@
       --primary: #008cff;
       --primary-grad: linear-gradient(90deg, #008cff, #5a22ff);
       --secondary: #58f8ff;
+      --sec-rgb: 88, 248, 255;
       --edge-l: #6e1aff;
       --glow: rgba(0, 140, 255, 0.50);
+    }
+    body.theme-inferno {
+      --primary: #ff6a00;
+      --primary-grad: linear-gradient(90deg, #ff6a00, #ff2200);
+      --secondary: #ffd84d;
+      --sec-rgb: 255, 216, 77;
+      --edge-l: #ff2200;
+      --glow: rgba(255, 106, 0, 0.50);
     }
 
     * { box-sizing: border-box; }
@@ -34,8 +44,8 @@
     }
 
     @keyframes pulseSecondary {
-      0%, 100% { box-shadow: 0 0 8px rgba(0, 240, 255, 0.35), inset 0 0 8px rgba(0, 240, 255, 0.12); }
-      50% { box-shadow: 0 0 16px rgba(0, 240, 255, 0.65), inset 0 0 12px rgba(0, 240, 255, 0.22); }
+      0%, 100% { box-shadow: 0 0 8px rgba(var(--sec-rgb), 0.35), inset 0 0 8px rgba(var(--sec-rgb), 0.12); }
+      50% { box-shadow: 0 0 16px rgba(var(--sec-rgb), 0.65), inset 0 0 12px rgba(var(--sec-rgb), 0.22); }
     }
 
     html, body {
@@ -45,7 +55,7 @@
       overflow: hidden;
       background:
         radial-gradient(circle at 90% 5%, var(--glow), transparent 50%),
-        radial-gradient(circle at 8% 92%, rgba(0, 240, 255, 0.15), transparent 50%),
+        radial-gradient(circle at 8% 92%, rgba(var(--sec-rgb), 0.15), transparent 50%),
         #06060a;
       color: #f8fafc;
       font-family: "Segoe UI", system-ui, sans-serif;
@@ -193,7 +203,7 @@
     }
 
     /* Theme Buttons */
-    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
     .seg-btn {
       display: flex;
       align-items: center;
@@ -222,9 +232,16 @@
       background: rgba(0, 140, 255, 0.16);
       box-shadow: 0 0 14px rgba(0, 140, 255, 0.35);
     }
+    .seg-btn.active-inferno {
+      border-color: #ff6a00;
+      color: #ffd84d;
+      background: rgba(255, 106, 0, 0.16);
+      box-shadow: 0 0 14px rgba(255, 106, 0, 0.35);
+    }
     .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
     .dot-crim { background: #ff003c; box-shadow: 0 0 7px #ff003c; }
     .dot-blue { background: #008cff; box-shadow: 0 0 7px #008cff; }
+    .dot-inferno { background: #ff6a00; box-shadow: 0 0 7px #ffd84d; }
 
     /* Speed Slider */
     .speed-hdr { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; margin-bottom: 8px; }
@@ -369,7 +386,10 @@
             <span class="dot dot-crim"></span> Crimson
           </button>
           <button class="seg-btn" id="themeBlue">
-            <span class="dot dot-blue"></span> Cyber Blue
+            <span class="dot dot-blue"></span> Blue
+          </button>
+          <button class="seg-btn" id="themeInferno">
+            <span class="dot dot-inferno"></span> Inferno
           </button>
         </div>
       </div>
@@ -436,6 +456,12 @@
   </div>
 
   <script>
+    const THEME_META = {
+      crimson: { dir: "/assets/cursors", c1: "#ff003c", c2: "#00f0ff" },
+      blue: { dir: "/assets/cursors_blue", c1: "#008cff", c2: "#58f8ff" },
+      inferno: { dir: "/assets/cursors_inferno", c1: "#ff6a00", c2: "#ffd84d" }
+    };
+
     const state = { theme: "crimson", animations: true, speed: 1.0, active: true };
     const animToggle = document.getElementById("animToggle");
     const speedSlider = document.getElementById("speedSlider");
@@ -444,6 +470,7 @@
     const statusLine = document.getElementById("statusLine");
     const themeCrimson = document.getElementById("themeCrimson");
     const themeBlue = document.getElementById("themeBlue");
+    const themeInferno = document.getElementById("themeInferno");
     const applyBtn = document.getElementById("applyBtn");
     const restoreBtn = document.getElementById("restoreBtn");
 
@@ -463,7 +490,7 @@
     let waitIdx = 0;
 
     function updatePreviews() {
-      const base = state.theme === "blue" ? "/assets/cursors_blue" : "/assets/cursors";
+      const base = (THEME_META[state.theme] || THEME_META.crimson).dir;
       document.body.style.cursor = `url("${base}/normal.cur"), default`;
 
       imgArrow.src = `${base}/normal.cur`;
@@ -496,8 +523,7 @@
 
     function updateSliderVisual() {
       const pct = ((state.speed - 0.5) / 1.5) * 100;
-      const c1 = state.theme === "blue" ? "#008cff" : "#ff003c";
-      const c2 = state.theme === "blue" ? "#58f8ff" : "#00f0ff";
+      const { c1, c2 } = THEME_META[state.theme] || THEME_META.crimson;
       speedSlider.style.background = `linear-gradient(90deg, ${c1} 0%, ${c2} ${pct}%, #1a1c2b ${pct}%)`;
       chips.forEach((c) => {
         c.classList.toggle("active", Math.abs(Number(c.dataset.speed) - state.speed) < 0.05);
@@ -505,9 +531,14 @@
     }
 
     function render() {
+      if (!THEME_META[state.theme]) {
+        state.theme = "crimson";
+      }
       document.body.classList.toggle("theme-blue", state.theme === "blue");
+      document.body.classList.toggle("theme-inferno", state.theme === "inferno");
       themeCrimson.classList.toggle("active-crimson", state.theme === "crimson");
       themeBlue.classList.toggle("active-blue", state.theme === "blue");
+      themeInferno.classList.toggle("active-inferno", state.theme === "inferno");
       animToggle.checked = state.animations;
       speedSlider.value = String(state.speed);
       speedLabel.textContent = `${state.speed.toFixed(1)}x`;
@@ -521,6 +552,7 @@
 
     themeCrimson.addEventListener("click", () => { state.theme = "crimson"; render(); });
     themeBlue.addEventListener("click", () => { state.theme = "blue"; render(); });
+    themeInferno.addEventListener("click", () => { state.theme = "inferno"; render(); });
     animToggle.addEventListener("change", () => { state.animations = animToggle.checked; render(); });
     speedSlider.addEventListener("input", () => { state.speed = Number(speedSlider.value) || 1.0; render(); });
     chips.forEach((c) => c.addEventListener("click", () => { state.speed = Number(c.dataset.speed); render(); }));
