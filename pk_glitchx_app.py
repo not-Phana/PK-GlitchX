@@ -44,6 +44,7 @@ SW_MINIMIZE = 6
 
 APP_HWND = None
 SERVER_REF = None
+INITIAL_FIT_DONE = False
 
 WINDOWS_SLOTS = [
     ("Arrow", "normal.cur"),
@@ -273,6 +274,13 @@ class GlitchXHandler(BaseHTTPRequestHandler):
                 self._send_json({"ok": ok})
             except Exception as exc:
                 self._send_json({"ok": False, "error": str(exc)}, code=500)
+        elif self.path == "/api/fit":
+            _apply_chamfer_region(
+                inner_w=int(body.get("innerW", 0)),
+                inner_h=int(body.get("innerH", 0)),
+                dpr=float(body.get("dpr", 1.0)),
+            )
+            self._send_json({"ok": True})
         elif self.path == "/api/drag":
             if APP_HWND:
                 u32 = ctypes.windll.user32
@@ -293,33 +301,86 @@ class GlitchXHandler(BaseHTTPRequestHandler):
             self.send_error(404)
 
 
-def _strip_titlebar_when_ready():
-    """Find our spawned Chromium --app window and make it frameless + centered."""
+def _apply_chamfer_region(inner_w=0, inner_h=0, dpr=1.0):
+    """Clip Chromium's internal titlebar and apply CAPRI-style chamfered window corners."""
+    global APP_HWND
+    u32 = ctypes.windll.user32
+    gdi32 = ctypes.windll.gdi32
+
+    if not APP_HWND:
+        _find_app_hwnd()
+    hwnd = APP_HWND
+    if not hwnd:
+        return
+
+    wr = wintypes.RECT()
+    cr = wintypes.RECT()
+    u32.GetWindowRect(hwnd, ctypes.byref(wr))
+    u32.GetClientRect(hwnd, ctypes.byref(cr))
+    win_w = wr.right - wr.left
+    win_h = wr.bottom - wr.top
+    cli_w = cr.right - cr.left
+    cli_h = cr.bottom - cr.top
+
+    # Window border offset between WindowRect and ClientRect
+    side_pad = max(0, (win_w - cli_w) // 2)
+    bot_pad = max(0, win_h - cli_h)
+
+    iw = int(round(inner_w * dpr)) if inner_w > 0 else cli_w
+    ih = int(round(inner_h * dpr)) if inner_h > 0 else cli_h
+    top_chrome = max(0, cli_h - ih)
+
+    x0 = side_pad + max(0, (cli_w - iw) // 2)
+    y0 = top_chrome
+    x1 = x0 + iw
+    y1 = y0 + ih
+    chamfer = int(round(16 * dpr))
+
+    pts = (wintypes.POINT * 6)(
+        wintypes.POINT(x0, y0),
+        wintypes.POINT(x1 - chamfer, y0),
+        wintypes.POINT(x1, y0 + chamfer),
+        wintypes.POINT(x1, y1 - chamfer),
+        wintypes.POINT(x1 - chamfer, y1),
+        wintypes.POINT(x0, y1),
+    )
+    hrgn = gdi32.CreatePolygonRgn(pts, 6, 1)
+    u32.SetWindowRgn(hwnd, hrgn, True)
+
+
+def _find_app_hwnd():
+    """Locate our spawned Chromium --app window handle."""
     global APP_HWND
     u32 = ctypes.windll.user32
     wnd_proc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    buf = ctypes.create_unicode_buffer(256)
+    found = []
 
+    def cb(hwnd, _lp):
+        if u32.IsWindowVisible(hwnd):
+            u32.GetWindowTextW(hwnd, buf, 256)
+            if "PK GlitchX // HUD" in buf.value:
+                found.append(hwnd)
+                return False
+        return True
+
+    u32.EnumWindows(wnd_proc(cb), 0)
+    if found:
+        APP_HWND = found[0]
+    return APP_HWND
+
+
+def _strip_titlebar_when_ready():
+    """Find our spawned Chromium --app window, center it, and hide OS chrome."""
+    u32 = ctypes.windll.user32
     for _ in range(45):
-        buf = ctypes.create_unicode_buffer(256)
-        found = []
-
-        def cb(hwnd, _lp):
-            if u32.IsWindowVisible(hwnd):
-                u32.GetWindowTextW(hwnd, buf, 256)
-                if "PK GlitchX // HUD" in buf.value:
-                    found.append(hwnd)
-                    return False
-            return True
-
-        u32.EnumWindows(wnd_proc(cb), 0)
-        if found:
-            hwnd = found[0]
-            APP_HWND = hwnd
+        hwnd = _find_app_hwnd()
+        if hwnd:
             style = u32.GetWindowLongW(hwnd, GWL_STYLE)
             u32.SetWindowLongW(hwnd, GWL_STYLE, style & ~(WS_CAPTION | WS_THICKFRAME))
             sw = u32.GetSystemMetrics(0)
             sh = u32.GetSystemMetrics(1)
-            w, h = 420, 620
+            w, h = 436, 668
             x = max(0, (sw - w) // 2)
             y = max(0, (sh - h) // 2)
             u32.SetWindowPos(hwnd, 0, x, y, w, h, SWP_FRAMECHANGED | SWP_NOZORDER)
@@ -358,7 +419,7 @@ def main():
             browser,
             f"--app={url}",
             f"--user-data-dir={APP_PROFILE_DIR}",
-            "--window-size=420,620",
+            "--window-size=436,668",
             "--disable-extensions",
             "--no-first-run",
         ])
