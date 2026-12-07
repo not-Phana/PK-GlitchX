@@ -10,6 +10,12 @@
     disabledHosts: []
   };
 
+  const THEME_META = {
+    crimson: { dir: "cursors", c1: "#ff003c", c2: "#00f0ff" },
+    blue: { dir: "cursors_blue", c1: "#008cff", c2: "#58f8ff" },
+    inferno: { dir: "cursors_inferno", c1: "#ff6a00", c2: "#ffd84d" }
+  };
+
   const enabledToggle = document.getElementById("enabledToggle");
   const animToggle = document.getElementById("animToggle");
   const speedSlider = document.getElementById("speedSlider");
@@ -17,6 +23,7 @@
   const statusPill = document.getElementById("statusPill");
   const themeCrimson = document.getElementById("themeCrimson");
   const themeBlue = document.getElementById("themeBlue");
+  const themeInferno = document.getElementById("themeInferno");
   const modeAll = document.getElementById("modeAll");
   const modeExtras = document.getElementById("modeExtras");
   const siteBtn = document.getElementById("siteBtn");
@@ -39,8 +46,18 @@
   let waitTimer = null;
   let waitIdx = 0;
 
+  function normalizeTheme(theme) {
+    return THEME_META[theme] ? theme : "crimson";
+  }
+
+  function currentBodyTheme() {
+    if (document.body.classList.contains("theme-blue")) return "blue";
+    if (document.body.classList.contains("theme-inferno")) return "inferno";
+    return "crimson";
+  }
+
   function applyPopupCursors(theme, anims, speed) {
-    const base = theme === "blue" ? "cursors_blue" : "cursors";
+    const base = THEME_META[normalizeTheme(theme)].dir;
     document.body.style.cursor = `url("${base}/normal.cur"), default`;
 
     imgArrow.src = `${base}/normal.cur`;
@@ -75,8 +92,7 @@
     const min = 0.5;
     const max = 2.0;
     const pct = ((val - min) / (max - min)) * 100;
-    const c1 = theme === "blue" ? "#008cff" : "#ff003c";
-    const c2 = theme === "blue" ? "#58f8ff" : "#00f0ff";
+    const { c1, c2 } = THEME_META[normalizeTheme(theme)];
     speedSlider.style.background = `linear-gradient(90deg, ${c1} 0%, ${c2} ${pct}%, #1a1c2b ${pct}%)`;
     chips.forEach((c) => {
       c.classList.toggle("active", Math.abs(Number(c.dataset.speed) - val) < 0.05);
@@ -117,12 +133,14 @@
     const anims = Boolean(cfg.animations);
     const sp = Number(cfg.speed) || 1.0;
     const mode = cfg.mode === "extras" ? "extras" : "all";
-    const theme = cfg.theme === "blue" ? "blue" : "crimson";
+    const theme = normalizeTheme(cfg.theme);
     const hosts = Array.isArray(cfg.disabledHosts) ? cfg.disabledHosts : [];
 
     document.body.classList.toggle("theme-blue", theme === "blue");
+    document.body.classList.toggle("theme-inferno", theme === "inferno");
     themeCrimson.classList.toggle("active-crimson", theme === "crimson");
     themeBlue.classList.toggle("active-blue", theme === "blue");
+    themeInferno.classList.toggle("active-inferno", theme === "inferno");
 
     enabledToggle.checked = enabled;
     animToggle.checked = anims;
@@ -163,7 +181,7 @@
     chrome.storage.local.set({ animations: animToggle.checked }, loadState);
   });
 
-  [themeCrimson, themeBlue].forEach((btn) => {
+  [themeCrimson, themeBlue, themeInferno].forEach((btn) => {
     btn.addEventListener("click", () => {
       chrome.storage.local.set({ theme: btn.dataset.theme }, loadState);
     });
@@ -177,7 +195,7 @@
 
   speedSlider.addEventListener("input", () => {
     const sp = Number(speedSlider.value) || 1.0;
-    const theme = document.body.classList.contains("theme-blue") ? "blue" : "crimson";
+    const theme = currentBodyTheme();
     speedLabel.textContent = `${sp.toFixed(1)}x`;
     updateSliderVisual(sp, theme);
     chrome.storage.local.set({ speed: sp }, () => applyPopupCursors(theme, animToggle.checked, sp));
@@ -186,7 +204,7 @@
   chips.forEach((chip) => {
     chip.addEventListener("click", () => {
       const sp = Number(chip.dataset.speed);
-      const theme = document.body.classList.contains("theme-blue") ? "blue" : "crimson";
+      const theme = currentBodyTheme();
       speedSlider.value = String(sp);
       speedLabel.textContent = `${sp.toFixed(1)}x`;
       updateSliderVisual(sp, theme);

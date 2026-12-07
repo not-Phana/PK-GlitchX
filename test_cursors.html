@@ -3,8 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PK Glitch Crimson - 28 Cursor Playground</title>
+  <title>PK GlitchX - 28 Cursor Playground</title>
   <style>
+    :root {
+      --primary: #ff003c;
+      --secondary: #00f0ff;
+      --glow: rgba(255, 0, 60, 0.25);
+    }
+    body.theme-blue {
+      --primary: #008cff;
+      --secondary: #58f8ff;
+      --glow: rgba(0, 140, 255, 0.28);
+    }
+    body.theme-inferno {
+      --primary: #ff6a00;
+      --secondary: #ffd84d;
+      --glow: rgba(255, 106, 0, 0.28);
+    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -14,11 +29,35 @@
       font-family: "Segoe UI", system-ui, sans-serif;
       cursor: url("./PK_Glitch_Cursors/normal.cur"), default;
     }
+    .hdr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
     h1 {
-      margin: 0 0 6px;
+      margin: 0;
       font-size: 22px;
       letter-spacing: 0.06em;
-      color: #00f0ff;
+      color: var(--secondary);
+    }
+    .themes { display: flex; gap: 8px; }
+    .theme-btn {
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid #262636;
+      background: #12121a;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .theme-btn.active {
+      border-color: var(--primary);
+      color: var(--secondary);
+      box-shadow: 0 0 12px var(--glow);
     }
     p.sub {
       margin: 0 0 22px;
@@ -40,19 +79,19 @@
       user-select: none;
     }
     .card:hover {
-      border-color: #ff003c;
-      box-shadow: 0 0 14px rgba(255, 0, 60, 0.25);
+      border-color: var(--primary);
+      box-shadow: 0 0 14px var(--glow);
       transform: translateY(-1px);
     }
     .name {
       font-weight: 700;
       font-size: 14px;
-      color: #ff003c;
+      color: var(--primary);
       margin-bottom: 4px;
     }
     .meta {
       font-size: 11px;
-      color: #00f0ff;
+      color: var(--secondary);
       font-family: Consolas, monospace;
     }
     .tag {
@@ -67,7 +106,14 @@
   </style>
 </head>
 <body>
-  <h1>PK GLITCH CRIMSON - 28 CURSOR PLAYGROUND</h1>
+  <div class="hdr">
+    <h1 id="title">PK GLITCHX - 28 CURSOR PLAYGROUND</h1>
+    <div class="themes">
+      <button class="theme-btn" data-theme="crimson">Crimson</button>
+      <button class="theme-btn" data-theme="blue">Cyber Blue</button>
+      <button class="theme-btn active" data-theme="inferno">Inferno</button>
+    </div>
+  </div>
   <p class="sub">Hover any card to test its cursor live in the browser (Windows .ani loops animate at the OS level; .cur files work in all web CSS rules).</p>
 
   <div class="grid" id="grid"></div>
@@ -104,26 +150,53 @@
       ["zoom-out.cur", "zoom-out", "13,13", "Web CSS"]
     ];
 
+    const THEME_DIRS = {
+      crimson: "PK_Glitch_Cursors",
+      blue: "PK_Glitch_Cursors_Blue",
+      inferno: "PK_Glitch_Cursors_Inferno"
+    };
+    let activeTheme = "inferno";
+
     const grid = document.getElementById("grid");
-    for (const [file, fallback, hs, kind] of cursors) {
-      const card = document.createElement("div");
-      card.className = "card";
-      card.style.cursor = `url("./PK_Glitch_Cursors/${file}"), ${fallback}`;
-      if (file === "grab.cur") {
-        card.addEventListener("mousedown", () => {
-          card.style.cursor = 'url("./PK_Glitch_Cursors/grabbing.cur"), grabbing';
-        });
-        card.addEventListener("mouseup", () => {
-          card.style.cursor = 'url("./PK_Glitch_Cursors/grab.cur"), grab';
-        });
+    const themeButtons = Array.from(document.querySelectorAll(".theme-btn"));
+
+    function renderPlayground() {
+      const dir = THEME_DIRS[activeTheme] || THEME_DIRS.crimson;
+      document.body.classList.toggle("theme-blue", activeTheme === "blue");
+      document.body.classList.toggle("theme-inferno", activeTheme === "inferno");
+      document.body.style.cursor = `url("./${dir}/normal.cur"), default`;
+      themeButtons.forEach((b) => b.classList.toggle("active", b.dataset.theme === activeTheme));
+
+      grid.innerHTML = "";
+      for (const [file, fallback, hs, kind] of cursors) {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.style.cursor = `url("./${dir}/${file}"), ${fallback}`;
+        if (file === "grab.cur") {
+          card.addEventListener("mousedown", () => {
+            card.style.cursor = `url("./${dir}/grabbing.cur"), grabbing`;
+          });
+          card.addEventListener("mouseup", () => {
+            card.style.cursor = `url("./${dir}/grab.cur"), grab`;
+          });
+        }
+        card.innerHTML = `
+          <div class="name">${file}</div>
+          <div class="meta">hs: (${hs})</div>
+          <span class="tag">${kind}</span>
+        `;
+        grid.appendChild(card);
       }
-      card.innerHTML = `
-        <div class="name">${file}</div>
-        <div class="meta">hs: (${hs})</div>
-        <span class="tag">${kind}</span>
-      `;
-      grid.appendChild(card);
     }
+
+    themeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeTheme = btn.dataset.theme;
+        renderPlayground();
+      });
+    });
+
+    renderPlayground();
   </script>
 </body>
 </html>

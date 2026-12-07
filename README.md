@@ -1,20 +1,28 @@
 # PK GlitchX
 
 ![PK GlitchX Cursor Pack Preview](./preview.png)
+![PK GlitchX Cyber Blue Preview](./preview_blue.png)
+![PK GlitchX Solar Inferno Preview](./preview_inferno.png)
 
-**PK GlitchX** is an open-source, cyber-crimson glitch custom cursor pack (**28 cursors**) for **Windows 11** and **Chromium browsers** (Brave, Chrome, Edge), complete with a live HUD control extension.
+**PK GlitchX** is an open-source, cyber-glitch custom cursor pack (**28 cursors** across **Crimson**, **Cyber Blue**, and **Solar Inferno** themes) for **Windows 11** and **Chromium browsers** (Brave, Chrome, Edge), complete with a native desktop HUD controller and live browser extension.
 
 ---
 
 ## What's Inside
 
+- **3 Color Themes**:
+  - **Crimson** (`PK_Glitch_Cursors/`): Cyber Crimson `#FF003C` + Magenta `#EE12E0` + Cyan `#00F0FF`
+  - **Cyber Blue** (`PK_Glitch_Cursors_Blue/`): Electric Blue `#008CFF` + Violet `#6E1AFF` + Ice Cyan `#58F8FF`
+  - **Solar Inferno** (`PK_Glitch_Cursors_Inferno/`): Flame Orange `#FF6A00` + Ember Red `#FF2200` + Solar Gold `#FFD84D`
 - **17 Windows 11 System Cursors** (`32x32` `.cur` + 12-frame RIFF/ACON `.ani` loops)
 - **11 Web & App State Cursors** (`alias`, `copy`, `no-drop`, `cell`, `grab`, `grabbing`, `all-scroll`, `col-resize`, `row-resize`, `zoom-in`, `zoom-out`)
+- **Windows Desktop Cursor Engine (`Launch_PK_GlitchX.bat` / `pk_glitchx_app.py`)**:
+  - Instant live Windows cursor theme switching, `.ani` speed control, and one-click Windows Default restore
 - **PK GlitchX Browser Extension (`PK_Glitch_Extension/`)**:
   - Forces all 26 web `.cur` states across websites (including `grab`, `grabbing`, `zoom-in`, `zoom-out`, `col-resize`, `row-resize`, `cell`, `alias`, `copy`)
   - Live frame-cycling animations in Brave/Chrome/Edge (`wait`, `progress`, `crosshair`, `zoom-in`, `zoom-out`, `cell`, `grabbing`, `alias`)
-  - Cyberpunk HUD popup with **Master Override**, **Live Animations**, **Override Scope** (`All Cursors` vs `Web Extras Only`), **Animation Speed** (`0.5x`–`2.0x`), **Hover Preview Pad**, and per-site **Pause / Resume**
-- **Zero-Dependency Python Builder (`build_full_cyber_cursors.py`)** using only `Pillow` and `struct`
+  - Cyberpunk HUD popup with **Master Override**, **Live Animations**, **Color Theme** (`Crimson` / `Blue` / `Inferno`), **Override Scope** (`All Cursors` vs `Web Extras Only`), **Animation Speed** (`0.5x`–`2.0x`), **Hover Preview Pad**, and per-site **Pause / Resume**
+- **Python Builders**: `build_full_cyber_cursors.py` (Crimson base) and `build_inferno_cursors.py` (Solar Inferno theme, zero external dependencies)
 
 ---
 
@@ -61,9 +69,11 @@
 ## Installation
 
 ### 1. Windows 11 (System-Wide)
-1. Open `PK_Glitch_Cursors/` in File Explorer.
-2. Right-click `Install.inf` -> **Show more options** -> **Install**.
-3. Press `Win + R`, run `main.cpl`, open the **Pointers** tab, select **PK Glitch Crimson**, and click **Apply**.
+- **Quick App (Recommended):** Run `Launch_PK_GlitchX.bat` (or `python pk_glitchx_app.py`), pick **Crimson**, **Blue**, or **Inferno**, adjust animation speed, and click **APPLY TO WINDOWS**.
+- **Manual `.inf` Install:**
+  1. Open `PK_Glitch_Cursors/`, `PK_Glitch_Cursors_Blue/`, or `PK_Glitch_Cursors_Inferno/` in File Explorer.
+  2. Right-click `Install.inf` -> **Show more options** -> **Install**.
+  3. Press `Win + R`, run `main.cpl`, open the **Pointers** tab, select the installed scheme, and click **Apply**.
 
 > **Note:** Make sure **Settings -> Accessibility -> Mouse pointer and touch** is set to the default **White** style so Windows doesn't override custom `.cur`/`.ani` packs.
 
@@ -79,12 +89,17 @@ Include `PK_Glitch_Cursors/pk-glitch-cursors.css` in any web project or open `te
 ---
 
 ## Building from Source
-Requires Python 3 and `Pillow`:
+Base Crimson pack requires Python 3 and `Pillow`:
 ```bash
 pip install pillow
 python build_full_cyber_cursors.py
 ```
 Existing `.cur`/`.ani` files in `PK_Glitch_Cursors/` are preserved by default; pass `--force` to regenerate all files (never modifies `pointer.png`).
+
+Regenerate the **Solar Inferno** pack (zero external dependencies):
+```bash
+python build_inferno_cursors.py
+```
 
 ---
 

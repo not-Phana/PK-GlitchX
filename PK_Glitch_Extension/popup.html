@@ -8,6 +8,7 @@
       --primary: #ff003c;
       --primary-grad: linear-gradient(90deg, #ff003c, #d9006c);
       --secondary: #00f0ff;
+      --sec-rgb: 0, 240, 255;
       --edge-l: #ee12e0;
       --glow: rgba(255, 0, 60, 0.45);
     }
@@ -15,8 +16,17 @@
       --primary: #008cff;
       --primary-grad: linear-gradient(90deg, #008cff, #5a22ff);
       --secondary: #58f8ff;
+      --sec-rgb: 88, 248, 255;
       --edge-l: #6e1aff;
       --glow: rgba(0, 140, 255, 0.50);
+    }
+    body.theme-inferno {
+      --primary: #ff6a00;
+      --primary-grad: linear-gradient(90deg, #ff6a00, #ff2200);
+      --secondary: #ffd84d;
+      --sec-rgb: 255, 216, 77;
+      --edge-l: #ff2200;
+      --glow: rgba(255, 106, 0, 0.50);
     }
 
     * { box-sizing: border-box; }
@@ -33,8 +43,8 @@
     }
 
     @keyframes pulseSecondary {
-      0%, 100% { box-shadow: 0 0 8px rgba(0, 240, 255, 0.35), inset 0 0 8px rgba(0, 240, 255, 0.12); }
-      50% { box-shadow: 0 0 16px rgba(0, 240, 255, 0.65), inset 0 0 12px rgba(0, 240, 255, 0.22); }
+      0%, 100% { box-shadow: 0 0 8px rgba(var(--sec-rgb), 0.35), inset 0 0 8px rgba(var(--sec-rgb), 0.12); }
+      50% { box-shadow: 0 0 16px rgba(var(--sec-rgb), 0.65), inset 0 0 12px rgba(var(--sec-rgb), 0.22); }
     }
 
     body {
@@ -44,7 +54,7 @@
       overflow: hidden;
       background:
         radial-gradient(circle at 90% 5%, var(--glow), transparent 50%),
-        radial-gradient(circle at 8% 92%, rgba(0, 240, 255, 0.15), transparent 50%),
+        radial-gradient(circle at 8% 92%, rgba(var(--sec-rgb), 0.15), transparent 50%),
         #06060a;
       color: #f8fafc;
       font-family: "Segoe UI", system-ui, sans-serif;
@@ -185,6 +195,7 @@
 
     /* Segmented Tabs & Theme Picker */
     .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 5px; }
+    .seg.seg-themes { grid-template-columns: repeat(3, 1fr); }
     .seg-btn {
       display: flex;
       align-items: center;
@@ -219,9 +230,16 @@
       background: rgba(0, 140, 255, 0.16);
       box-shadow: 0 0 14px rgba(0, 140, 255, 0.35);
     }
+    .seg-btn.active-inferno {
+      border-color: #ff6a00;
+      color: #ffd84d;
+      background: rgba(255, 106, 0, 0.16);
+      box-shadow: 0 0 14px rgba(255, 106, 0, 0.35);
+    }
     .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
     .dot-crim { background: #ff003c; box-shadow: 0 0 6px #ff003c; }
     .dot-blue { background: #008cff; box-shadow: 0 0 6px #008cff; }
+    .dot-inferno { background: #ff6a00; box-shadow: 0 0 6px #ffd84d; }
 
     /* Speed Slider */
     .speed-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
@@ -337,7 +355,7 @@
       </div>
       <div class="hdr-mid">
         <div class="title">PK GLITCHX</div>
-        <div class="ver">v1.4 // CYBER CURSORS</div>
+        <div class="ver">v1.5 // CYBER CURSORS</div>
       </div>
       <span class="pill" id="statusPill">ACTIVE</span>
     </div>
@@ -368,12 +386,15 @@
 
     <div class="card">
       <div class="label">Color Theme</div>
-      <div class="seg">
+      <div class="seg seg-themes">
         <button class="seg-btn" data-theme="crimson" id="themeCrimson">
           <span class="dot dot-crim"></span> Crimson
         </button>
         <button class="seg-btn" data-theme="blue" id="themeBlue">
-          <span class="dot dot-blue"></span> Cyber Blue
+          <span class="dot dot-blue"></span> Blue
+        </button>
+        <button class="seg-btn" data-theme="inferno" id="themeInferno">
+          <span class="dot dot-inferno"></span> Inferno
         </button>
       </div>
     </div>
