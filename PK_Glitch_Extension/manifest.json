@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "PK GlitchX",
+  "version": "1.3.0",
+  "description": "Open-source animated and static cyber-glitch custom cursors for Windows 11 and Chromium browsers.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": ["storage", "activeTab"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "PK Glitch Crimson Cursors",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["cursors/*.cur", "cursors/anim/*.cur", "icons/*.png"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
