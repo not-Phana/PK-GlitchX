@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PK GlitchX</title>
+  <link rel="icon" type="image/png" href="/icons/icon48.png" />
+  <style>
+    :root {
+      --primary: #ff003c;
+      --primary-grad: linear-gradient(90deg, #ff003c, #d9006c);
+      --secondary: #00f0ff;
+      --edge-l: #ee12e0;
+      --glow: rgba(255, 0, 60, 0.45);
+    }
+    body.theme-blue {
+      --primary: #008cff;
+      --primary-grad: linear-gradient(90deg, #008cff, #5a22ff);
+      --secondary: #58f8ff;
+      --edge-l: #6e1aff;
+      --glow: rgba(0, 140, 255, 0.50);
+    }
+
+    * { box-sizing: border-box; }
+
+    @keyframes scanSweep {
+      0% { transform: translateY(-100%); }
+      100% { transform: translateY(560%); }
+    }
+
+    @keyframes glitchText {
+      0%, 92%, 100% { text-shadow: -1.5px 0 var(--edge-l), 1.5px 0 var(--secondary); transform: translate(0, 0); }
+      94% { text-shadow: -3px 0 var(--edge-l), 3px 0 var(--secondary); transform: translate(1px, 0); }
+      96% { text-shadow: 2px 0 var(--edge-l), -2px 0 var(--secondary); transform: translate(-1px, 0); }
+    }
+
+    @keyframes pulseSecondary {
+      0%, 100% { box-shadow: 0 0 8px rgba(0, 240, 255, 0.35), inset 0 0 8px rgba(0, 240, 255, 0.12); }
+      50% { box-shadow: 0 0 16px rgba(0, 240, 255, 0.65), inset 0 0 12px rgba(0, 240, 255, 0.22); }
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 90% 5%, var(--glow), transparent 50%),
+        radial-gradient(circle at 8% 92%, rgba(0, 240, 255, 0.15), transparent 50%),
+        #06060a;
+      color: #f8fafc;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      user-select: none;
+    }
+
+    body {
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    .hud-shell {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      padding: 14px;
+      background: linear-gradient(165deg, rgba(16, 17, 27, 0.96), rgba(8, 9, 14, 0.98));
+      border: 1px solid var(--primary);
+      box-shadow: 0 0 28px rgba(0, 0, 0, 0.75), inset 0 0 24px rgba(0, 240, 255, 0.05);
+      clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hud-shell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      height: 20%;
+      background: linear-gradient(180deg, transparent, rgba(0, 240, 255, 0.06), transparent);
+      pointer-events: none;
+      animation: scanSweep 4.5s linear infinite;
+    }
+
+    .corner { position: absolute; width: 14px; height: 14px; pointer-events: none; }
+    .c-tr { top: 0; right: 0; border-top: 2px solid var(--secondary); border-right: 2px solid var(--secondary); }
+    .c-bl { bottom: 0; left: 0; border-bottom: 2px solid var(--primary); border-left: 2px solid var(--primary); }
+
+    /* Header */
+    .hdr {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding-bottom: 11px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .logo-frame {
+      width: 44px;
+      height: 44px;
+      padding: 3px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      box-shadow: -2px 0 12px var(--glow), 2px 0 12px rgba(0, 240, 255, 0.35);
+      flex-shrink: 0;
+    }
+    .logo-inner { width: 100%; height: 100%; border-radius: 8px; background: #0a0a10; padding: 2px; }
+    .logo { width: 100%; height: 100%; border-radius: 6px; display: block; }
+    .hdr-mid { flex: 1; min-width: 0; }
+    .title {
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #ffffff;
+      animation: glitchText 4s infinite;
+    }
+    .ver {
+      font-size: 10px;
+      font-family: Consolas, monospace;
+      color: #94a3b8;
+      margin-top: 2px;
+      letter-spacing: 0.08em;
+    }
+
+    .pill {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      padding: 4px 10px;
+      font-family: Consolas, monospace;
+      border: 1px solid var(--secondary);
+      color: var(--secondary);
+      background: rgba(0, 240, 255, 0.09);
+      animation: pulseSecondary 2.4s ease-in-out infinite;
+      clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+    }
+    .pill.off {
+      border-color: #ff003c;
+      color: #ff003c;
+      background: rgba(255, 0, 60, 0.12);
+      animation: none;
+    }
+
+    /* Cards */
+    .card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(20, 22, 34, 0.90), rgba(12, 13, 21, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-left: 2px solid var(--primary);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 9px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .row { display: flex; align-items: center; justify-content: space-between; }
+    .label { font-size: 13px; font-weight: 700; color: #f8fafc; letter-spacing: 0.02em; }
+    .sub { font-size: 10.5px; color: #64748b; margin-top: 2px; }
+
+    /* Neon Switch */
+    .switch { position: relative; display: inline-block; width: 44px; height: 22px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      background: #171926;
+      border: 1px solid #333952;
+      border-radius: 999px;
+      transition: 0.18s ease;
+    }
+    .slider:before {
+      content: "";
+      position: absolute;
+      height: 16px;
+      width: 16px;
+      left: 2px;
+      top: 2px;
+      background: #94a3b8;
+      border-radius: 50%;
+      transition: 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    input:checked + .slider {
+      background: var(--primary-grad);
+      border-color: var(--primary);
+      box-shadow: 0 0 14px var(--glow);
+    }
+    input:checked + .slider:before {
+      transform: translateX(22px);
+      background: var(--secondary);
+      box-shadow: 0 0 10px var(--secondary);
+    }
+
+    /* Theme Buttons */
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .seg-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: #0d0e16;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .seg-btn:hover { color: #e2e8f0; border-color: rgba(255, 255, 255, 0.22); }
+    .seg-btn.active-crimson {
+      border-color: #ff003c;
+      color: #ff003c;
+      background: rgba(255, 0, 60, 0.12);
+      box-shadow: 0 0 14px rgba(255, 0, 60, 0.28);
+    }
+    .seg-btn.active-blue {
+      border-color: #008cff;
+      color: #58f8ff;
+      background: rgba(0, 140, 255, 0.16);
+      box-shadow: 0 0 14px rgba(0, 140, 255, 0.35);
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .dot-crim { background: #ff003c; box-shadow: 0 0 7px #ff003c; }
+    .dot-blue { background: #008cff; box-shadow: 0 0 7px #008cff; }
+
+    /* Speed Slider */
+    .speed-hdr { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; margin-bottom: 8px; }
+    .speed-val {
+      color: var(--secondary);
+      font-size: 13px;
+      font-weight: 800;
+      font-family: Consolas, monospace;
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.55);
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #1a1c2b;
+      outline: none;
+      cursor: grab;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid var(--secondary);
+      box-shadow: 0 0 14px var(--glow);
+      cursor: grabbing;
+      transition: transform 0.1s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+    .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    .chip {
+      padding: 5px 0;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: #0b0c13;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: Consolas, monospace;
+      cursor: pointer;
+      transition: 0.12s;
+    }
+    .chip:hover { color: #ffffff; border-color: var(--primary); }
+    .chip.active {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(255, 255, 255, 0.06);
+      box-shadow: 0 0 12px var(--glow);
+    }
+
+    /* Live Preview Pads */
+    .test-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+    .pad {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 2px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: #090a10;
+      transition: 0.14s ease;
+    }
+    .pad:hover {
+      border-color: var(--secondary);
+      background: rgba(0, 240, 255, 0.07);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.24);
+      transform: translateY(-2px);
+    }
+    .pad img { width: 28px; height: 28px; image-rendering: pixelated; }
+    .pad-lbl { font-size: 9px; font-weight: 800; letter-spacing: 0.06em; color: #cbd5e1; }
+    .pad:hover .pad-lbl { color: var(--secondary); }
+
+    /* Bottom Actions */
+    .actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 2px; }
+    .btn-primary {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--primary);
+      background: var(--primary-grad);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      box-shadow: 0 0 16px var(--glow);
+      transition: 0.14s ease;
+    }
+    .btn-primary:hover { filter: brightness(1.12); transform: translateY(-1px); }
+    .btn-secondary {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #10111a;
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.14s ease;
+    }
+    .btn-secondary:hover {
+      border-color: var(--secondary);
+      color: var(--secondary);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.2);
+    }
+    .status-line {
+      margin-top: 7px;
+      font-size: 10.5px;
+      color: var(--secondary);
+      text-align: center;
+      font-family: Consolas, monospace;
+      min-height: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud-shell">
+    <div class="corner c-tr"></div>
+    <div class="corner c-bl"></div>
+
+    <div>
+      <div class="hdr">
+        <div class="logo-frame">
+          <div class="logo-inner">
+            <img class="logo" src="/icons/icon48.png" alt="PK GlitchX" />
+          </div>
+        </div>
+        <div class="hdr-mid">
+          <div class="title">PK GLITCHX</div>
+          <div class="ver">WINDOWS CURSOR ENGINE</div>
+        </div>
+        <span class="pill" id="statusPill">ACTIVE</span>
+      </div>
+
+      <div class="card">
+        <div class="label">Color Theme</div>
+        <div class="seg">
+          <button class="seg-btn" id="themeCrimson">
+            <span class="dot dot-crim"></span> Crimson
+          </button>
+          <button class="seg-btn" id="themeBlue">
+            <span class="dot dot-blue"></span> Cyber Blue
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <div>
+            <div class="label">Live Animations</div>
+            <div class="sub">Animate Windows .ani loops</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="animToggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="speed-hdr">
+          <span class="label">Animation Speed</span>
+          <span class="speed-val" id="speedLabel">1.0x</span>
+        </div>
+        <input type="range" id="speedSlider" min="0.5" max="2.0" step="0.1" value="1.0" />
+        <div class="presets">
+          <button class="chip" data-speed="0.5">0.5x</button>
+          <button class="chip" data-speed="1.0">1.0x</button>
+          <button class="chip" data-speed="1.5">1.5x</button>
+          <button class="chip" data-speed="2.0">2.0x</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="label">Live Preview</div>
+        <div class="test-strip">
+          <div class="pad" id="padArrow">
+            <img id="imgArrow" src="/assets/cursors/normal.cur" alt="Arrow" />
+            <span class="pad-lbl">ARROW</span>
+          </div>
+          <div class="pad" id="padLink">
+            <img id="imgLink" src="/assets/cursors/link.cur" alt="Link" />
+            <span class="pad-lbl">LINK</span>
+          </div>
+          <div class="pad" id="padWait">
+            <img id="imgWait" src="/assets/cursors/anim/busy_0.cur" alt="Wait" />
+            <span class="pad-lbl">WAIT</span>
+          </div>
+          <div class="pad" id="padGrab">
+            <img id="imgGrab" src="/assets/cursors/grab.cur" alt="Grab" />
+            <span class="pad-lbl">GRAB</span>
+          </div>
+          <div class="pad" id="padZoom">
+            <img id="imgZoom" src="/assets/cursors/zoom-in.cur" alt="Zoom" />
+            <span class="pad-lbl">ZOOM</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="actions">
+        <button class="btn-primary" id="applyBtn">APPLY TO WINDOWS</button>
+        <button class="btn-secondary" id="restoreBtn">RESTORE DEFAULT</button>
+      </div>
+      <div class="status-line" id="statusLine">Ready</div>
+    </div>
+  </div>
+
+  <script>
+    const state = { theme: "crimson", animations: true, speed: 1.0, active: true };
+    const animToggle = document.getElementById("animToggle");
+    const speedSlider = document.getElementById("speedSlider");
+    const speedLabel = document.getElementById("speedLabel");
+    const statusPill = document.getElementById("statusPill");
+    const statusLine = document.getElementById("statusLine");
+    const themeCrimson = document.getElementById("themeCrimson");
+    const themeBlue = document.getElementById("themeBlue");
+    const applyBtn = document.getElementById("applyBtn");
+    const restoreBtn = document.getElementById("restoreBtn");
+
+    const padArrow = document.getElementById("padArrow");
+    const padLink = document.getElementById("padLink");
+    const padWait = document.getElementById("padWait");
+    const padGrab = document.getElementById("padGrab");
+    const padZoom = document.getElementById("padZoom");
+    const imgArrow = document.getElementById("imgArrow");
+    const imgLink = document.getElementById("imgLink");
+    const imgWait = document.getElementById("imgWait");
+    const imgGrab = document.getElementById("imgGrab");
+    const imgZoom = document.getElementById("imgZoom");
+    const chips = Array.from(document.querySelectorAll(".chip"));
+
+    let waitTimer = null;
+    let waitIdx = 0;
+
+    function updatePreviews() {
+      const base = state.theme === "blue" ? "/assets/cursors_blue" : "/assets/cursors";
+      document.body.style.cursor = `url("${base}/normal.cur"), default`;
+
+      imgArrow.src = `${base}/normal.cur`;
+      imgLink.src = `${base}/link.cur`;
+      imgGrab.src = `${base}/grab.cur`;
+      imgZoom.src = `${base}/zoom-in.cur`;
+
+      padArrow.style.cursor = `url("${base}/normal.cur"), default`;
+      padLink.style.cursor = `url("${base}/link.cur"), pointer`;
+      padGrab.style.cursor = `url("${base}/grab.cur"), grab`;
+      padZoom.style.cursor = `url("${base}/zoom-in.cur"), zoom-in`;
+
+      if (waitTimer !== null) {
+        clearInterval(waitTimer);
+        waitTimer = null;
+      }
+      if (!state.animations) {
+        imgWait.src = `${base}/anim/busy_0.cur`;
+        padWait.style.cursor = `url("${base}/anim/busy_0.cur"), wait`;
+        return;
+      }
+      const delay = Math.max(25, Math.round(65 / Math.max(0.25, state.speed)));
+      waitTimer = setInterval(() => {
+        waitIdx = (waitIdx + 1) % 12;
+        const src = `${base}/anim/busy_${waitIdx}.cur`;
+        imgWait.src = src;
+        padWait.style.cursor = `url("${src}"), wait`;
+      }, delay);
+    }
+
+    function updateSliderVisual() {
+      const pct = ((state.speed - 0.5) / 1.5) * 100;
+      const c1 = state.theme === "blue" ? "#008cff" : "#ff003c";
+      const c2 = state.theme === "blue" ? "#58f8ff" : "#00f0ff";
+      speedSlider.style.background = `linear-gradient(90deg, ${c1} 0%, ${c2} ${pct}%, #1a1c2b ${pct}%)`;
+      chips.forEach((c) => {
+        c.classList.toggle("active", Math.abs(Number(c.dataset.speed) - state.speed) < 0.05);
+      });
+    }
+
+    function render() {
+      document.body.classList.toggle("theme-blue", state.theme === "blue");
+      themeCrimson.classList.toggle("active-crimson", state.theme === "crimson");
+      themeBlue.classList.toggle("active-blue", state.theme === "blue");
+      animToggle.checked = state.animations;
+      speedSlider.value = String(state.speed);
+      speedLabel.textContent = `${state.speed.toFixed(1)}x`;
+
+      statusPill.textContent = state.active ? "ACTIVE" : "DEFAULT";
+      statusPill.classList.toggle("off", !state.active);
+
+      updateSliderVisual();
+      updatePreviews();
+    }
+
+    themeCrimson.addEventListener("click", () => { state.theme = "crimson"; render(); });
+    themeBlue.addEventListener("click", () => { state.theme = "blue"; render(); });
+    animToggle.addEventListener("change", () => { state.animations = animToggle.checked; render(); });
+    speedSlider.addEventListener("input", () => { state.speed = Number(speedSlider.value) || 1.0; render(); });
+    chips.forEach((c) => c.addEventListener("click", () => { state.speed = Number(c.dataset.speed); render(); }));
+
+    applyBtn.addEventListener("click", async () => {
+      statusLine.textContent = "Applying cursors to Windows...";
+      const res = await fetch("/api/apply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ theme: state.theme, animations: state.animations, speed: state.speed })
+      });
+      const data = await res.json();
+      state.active = Boolean(data.ok);
+      render();
+      statusLine.textContent = data.ok ? `Applied ${state.theme.toUpperCase()} live` : (data.error || "Failed");
+    });
+
+    restoreBtn.addEventListener("click", async () => {
+      statusLine.textContent = "Restoring Windows Default...";
+      const res = await fetch("/api/restore", { method: "POST" });
+      const data = await res.json();
+      state.active = false;
+      render();
+      statusLine.textContent = data.ok ? "Restored Windows Default" : (data.error || "Failed");
+    });
+
+    fetch("/api/state").then((r) => r.json()).then((cfg) => {
+      Object.assign(state, cfg);
+      render();
+    });
+  </script>
+</body>
+</html>
