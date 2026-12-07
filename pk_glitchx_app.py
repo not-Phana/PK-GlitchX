@@ -1,12 +1,13 @@
 """
 PK GlitchX - Windows 11 Desktop Cursor Controller
 
-Serves the Cyberpunk HTML5 HUD over localhost and launches an isolated
-frameless Chromium app window (Brave / Edge / Chrome --app) backed by winreg
-and SystemParametersInfoW(SPI_SETCURSORS).
+Serves the frameless Cyberpunk HTML5 HUD over localhost and launches an
+isolated borderless Chromium --app window (Brave / Edge / Chrome) with Win32
+native drag, minimize, close, and Windows cursor registry control.
 """
 
 import ctypes
+from ctypes import wintypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import mimetypes
@@ -15,6 +16,7 @@ import shutil
 import struct
 import subprocess
 import threading
+import time
 import webbrowser
 import winreg
 
@@ -29,6 +31,19 @@ APP_PROFILE_DIR = os.path.join(ACTIVE_DIR, "app_profile")
 
 SPI_SETCURSORS = 0x0057
 SPIF_SENDCHANGE = 0x0002
+
+GWL_STYLE = -16
+WS_CAPTION = 0x00C00000
+WS_THICKFRAME = 0x00040000
+SWP_NOZORDER = 0x0004
+SWP_FRAMECHANGED = 0x0020
+WM_NCLBUTTONDOWN = 0x00A1
+HTCAPTION = 2
+WM_CLOSE = 0x0010
+SW_MINIMIZE = 6
+
+APP_HWND = None
+SERVER_REF = None
 
 WINDOWS_SLOTS = [
     ("Arrow", "normal.cur"),
@@ -187,7 +202,7 @@ def restore_windows_defaults():
 
 
 class GlitchXHandler(BaseHTTPRequestHandler):
-    """Local HTTP handler serving the HTML5 HUD and Windows cursor API."""
+    """Local HTTP handler serving the frameless HUD and Windows cursor API."""
 
     def log_message(self, fmt, *args):
         return
@@ -258,8 +273,58 @@ class GlitchXHandler(BaseHTTPRequestHandler):
                 self._send_json({"ok": ok})
             except Exception as exc:
                 self._send_json({"ok": False, "error": str(exc)}, code=500)
+        elif self.path == "/api/drag":
+            if APP_HWND:
+                u32 = ctypes.windll.user32
+                u32.ReleaseCapture()
+                u32.PostMessageW(APP_HWND, WM_NCLBUTTONDOWN, HTCAPTION, 0)
+            self._send_json({"ok": True})
+        elif self.path == "/api/minimize":
+            if APP_HWND:
+                ctypes.windll.user32.ShowWindow(APP_HWND, SW_MINIMIZE)
+            self._send_json({"ok": True})
+        elif self.path == "/api/quit":
+            self._send_json({"ok": True})
+            if APP_HWND:
+                ctypes.windll.user32.PostMessageW(APP_HWND, WM_CLOSE, 0, 0)
+            if SERVER_REF:
+                threading.Thread(target=SERVER_REF.shutdown, daemon=True).start()
         else:
             self.send_error(404)
+
+
+def _strip_titlebar_when_ready():
+    """Find our spawned Chromium --app window and make it frameless + centered."""
+    global APP_HWND
+    u32 = ctypes.windll.user32
+    wnd_proc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+    for _ in range(45):
+        buf = ctypes.create_unicode_buffer(256)
+        found = []
+
+        def cb(hwnd, _lp):
+            if u32.IsWindowVisible(hwnd):
+                u32.GetWindowTextW(hwnd, buf, 256)
+                if "PK GlitchX // HUD" in buf.value:
+                    found.append(hwnd)
+                    return False
+            return True
+
+        u32.EnumWindows(wnd_proc(cb), 0)
+        if found:
+            hwnd = found[0]
+            APP_HWND = hwnd
+            style = u32.GetWindowLongW(hwnd, GWL_STYLE)
+            u32.SetWindowLongW(hwnd, GWL_STYLE, style & ~(WS_CAPTION | WS_THICKFRAME))
+            sw = u32.GetSystemMetrics(0)
+            sh = u32.GetSystemMetrics(1)
+            w, h = 420, 620
+            x = max(0, (sw - w) // 2)
+            y = max(0, (sh - h) // 2)
+            u32.SetWindowPos(hwnd, 0, x, y, w, h, SWP_FRAMECHANGED | SWP_NOZORDER)
+            return
+        time.sleep(0.12)
 
 
 def _find_chromium_app_browser():
@@ -277,7 +342,9 @@ def _find_chromium_app_browser():
 
 
 def main():
+    global SERVER_REF
     server = ThreadingHTTPServer(("127.0.0.1", 0), GlitchXHandler)
+    SERVER_REF = server
     port = server.server_address[1]
     url = f"http://127.0.0.1:{port}/"
 
@@ -291,10 +358,11 @@ def main():
             browser,
             f"--app={url}",
             f"--user-data-dir={APP_PROFILE_DIR}",
-            "--window-size=380,585",
+            "--window-size=420,620",
             "--disable-extensions",
             "--no-first-run",
         ])
+        threading.Thread(target=_strip_titlebar_when_ready, daemon=True).start()
         proc.wait()
         server.shutdown()
     else:

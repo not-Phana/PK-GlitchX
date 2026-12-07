@@ -2,245 +2,395 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>PK GlitchX</title>
+  <title>PK GlitchX // HUD</title>
   <link rel="icon" type="image/png" href="/icons/icon48.png" />
   <style>
     :root {
-      --primary: #ff003c;
-      --primary-grad: linear-gradient(90deg, #ff003c, #d9006c);
+      --bg-base: #11060b;
+      --bg-panel: rgba(24, 10, 16, 0.92);
+      --bg-card: rgba(30, 12, 20, 0.88);
+      --grid-line: rgba(255, 0, 60, 0.07);
+      --primary: #ff2a55;
+      --primary-dim: rgba(255, 42, 85, 0.35);
       --secondary: #00f0ff;
-      --edge-l: #ee12e0;
-      --glow: rgba(255, 0, 60, 0.45);
+      --secondary-dim: rgba(0, 240, 255, 0.16);
+      --text-main: #f8ecee;
+      --text-dim: #a8828c;
     }
     body.theme-blue {
-      --primary: #008cff;
-      --primary-grad: linear-gradient(90deg, #008cff, #5a22ff);
+      --bg-base: #060a14;
+      --bg-panel: rgba(10, 16, 30, 0.94);
+      --bg-card: rgba(14, 22, 40, 0.90);
+      --grid-line: rgba(0, 160, 255, 0.08);
+      --primary: #0095ff;
+      --primary-dim: rgba(0, 149, 255, 0.38);
       --secondary: #58f8ff;
-      --edge-l: #6e1aff;
-      --glow: rgba(0, 140, 255, 0.50);
+      --secondary-dim: rgba(88, 248, 255, 0.16);
+      --text-main: #eef5ff;
+      --text-dim: #7b95b8;
     }
 
     * { box-sizing: border-box; }
 
-    @keyframes scanSweep {
-      0% { transform: translateY(-100%); }
-      100% { transform: translateY(560%); }
-    }
-
-    @keyframes glitchText {
-      0%, 92%, 100% { text-shadow: -1.5px 0 var(--edge-l), 1.5px 0 var(--secondary); transform: translate(0, 0); }
-      94% { text-shadow: -3px 0 var(--edge-l), 3px 0 var(--secondary); transform: translate(1px, 0); }
-      96% { text-shadow: 2px 0 var(--edge-l), -2px 0 var(--secondary); transform: translate(-1px, 0); }
-    }
-
-    @keyframes pulseSecondary {
-      0%, 100% { box-shadow: 0 0 8px rgba(0, 240, 255, 0.35), inset 0 0 8px rgba(0, 240, 255, 0.12); }
-      50% { box-shadow: 0 0 16px rgba(0, 240, 255, 0.65), inset 0 0 12px rgba(0, 240, 255, 0.22); }
-    }
-
     html, body {
       margin: 0;
       padding: 0;
-      min-height: 100vh;
+      width: 100%;
+      height: 100%;
       overflow: hidden;
       background:
-        radial-gradient(circle at 90% 5%, var(--glow), transparent 50%),
-        radial-gradient(circle at 8% 92%, rgba(0, 240, 255, 0.15), transparent 50%),
-        #06060a;
-      color: #f8fafc;
-      font-family: "Segoe UI", system-ui, sans-serif;
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+        radial-gradient(circle at 85% 12%, var(--primary-dim), transparent 55%),
+        var(--bg-base);
+      background-size: 14px 14px, 14px 14px, 100% 100%, 100% 100%;
+      color: var(--text-main);
+      font-family: "Consolas", "Segoe UI", monospace;
       user-select: none;
     }
 
-    body {
-      padding: 12px;
-      display: flex;
-      justify-content: center;
-      align-items: stretch;
-    }
-
-    .hud-shell {
+    .frame {
       position: relative;
       width: 100%;
-      overflow: hidden;
-      padding: 14px;
-      background: linear-gradient(165deg, rgba(16, 17, 27, 0.96), rgba(8, 9, 14, 0.98));
+      height: 100%;
+      display: flex;
       border: 1px solid var(--primary);
-      box-shadow: 0 0 28px rgba(0, 0, 0, 0.75), inset 0 0 24px rgba(0, 240, 255, 0.05);
-      clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.75);
     }
 
-    .hud-shell::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      height: 20%;
-      background: linear-gradient(180deg, transparent, rgba(0, 240, 255, 0.06), transparent);
-      pointer-events: none;
-      animation: scanSweep 4.5s linear infinite;
-    }
-
-    .corner { position: absolute; width: 14px; height: 14px; pointer-events: none; }
-    .c-tr { top: 0; right: 0; border-top: 2px solid var(--secondary); border-right: 2px solid var(--secondary); }
-    .c-bl { bottom: 0; left: 0; border-bottom: 2px solid var(--primary); border-left: 2px solid var(--primary); }
-
-    /* Header */
-    .hdr {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      padding-bottom: 11px;
-      margin-bottom: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .logo-frame {
-      width: 44px;
-      height: 44px;
-      padding: 3px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--primary), var(--secondary));
-      box-shadow: -2px 0 12px var(--glow), 2px 0 12px rgba(0, 240, 255, 0.35);
+    /* Left tactical accent rail */
+    .rail {
+      width: 8px;
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary) 72%, transparent 72%, var(--primary) 76%, var(--primary) 100%);
       flex-shrink: 0;
     }
-    .logo-inner { width: 100%; height: 100%; border-radius: 8px; background: #0a0a10; padding: 2px; }
-    .logo { width: 100%; height: 100%; border-radius: 6px; display: block; }
-    .hdr-mid { flex: 1; min-width: 0; }
-    .title {
-      font-size: 15px;
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 13px 9px 11px;
+      min-width: 0;
+    }
+
+    /* Custom Draggable Titlebar */
+    .titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--primary-dim);
+      cursor: move;
+    }
+    .tb-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .tb-title {
+      font-size: 16px;
       font-weight: 900;
-      letter-spacing: 0.06em;
-      color: #ffffff;
-      animation: glitchText 4s infinite;
+      letter-spacing: 0.12em;
+      color: var(--primary);
+      text-shadow: 0 0 10px var(--primary-dim);
     }
-    .ver {
-      font-size: 10px;
-      font-family: Consolas, monospace;
-      color: #94a3b8;
-      margin-top: 2px;
-      letter-spacing: 0.08em;
+    .tb-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
     }
-
-    .pill {
+    .pts-pill {
       font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      padding: 4px 10px;
-      font-family: Consolas, monospace;
-      border: 1px solid var(--secondary);
+      font-weight: 700;
       color: var(--secondary);
-      background: rgba(0, 240, 255, 0.09);
-      animation: pulseSecondary 2.4s ease-in-out infinite;
-      clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+      border: 1px solid var(--secondary);
+      background: var(--secondary-dim);
+      padding: 2px 8px;
+      letter-spacing: 0.06em;
     }
-    .pill.off {
-      border-color: #ff003c;
-      color: #ff003c;
-      background: rgba(255, 0, 60, 0.12);
-      animation: none;
-    }
-
-    /* Cards */
-    .card {
-      position: relative;
-      background: linear-gradient(180deg, rgba(20, 22, 34, 0.90), rgba(12, 13, 21, 0.95));
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-left: 2px solid var(--primary);
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 9px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-    }
-
-    .row { display: flex; align-items: center; justify-content: space-between; }
-    .label { font-size: 13px; font-weight: 700; color: #f8fafc; letter-spacing: 0.02em; }
-    .sub { font-size: 10.5px; color: #64748b; margin-top: 2px; }
-
-    /* Neon Switch */
-    .switch { position: relative; display: inline-block; width: 44px; height: 22px; flex-shrink: 0; }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute;
-      inset: 0;
-      cursor: pointer;
-      background: #171926;
-      border: 1px solid #333952;
-      border-radius: 999px;
-      transition: 0.18s ease;
-    }
-    .slider:before {
-      content: "";
-      position: absolute;
-      height: 16px;
-      width: 16px;
-      left: 2px;
-      top: 2px;
-      background: #94a3b8;
-      border-radius: 50%;
-      transition: 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    input:checked + .slider {
-      background: var(--primary-grad);
-      border-color: var(--primary);
-      box-shadow: 0 0 14px var(--glow);
-    }
-    input:checked + .slider:before {
-      transform: translateX(22px);
-      background: var(--secondary);
-      box-shadow: 0 0 10px var(--secondary);
-    }
-
-    /* Theme Buttons */
-    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    .seg-btn {
+    .win-btn {
+      width: 22px;
+      height: 20px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      padding: 8px 8px;
-      border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      background: #0d0e16;
-      color: #94a3b8;
-      font-size: 12px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-dim);
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      transition: 0.15s ease;
+      transition: 0.12s;
     }
-    .seg-btn:hover { color: #e2e8f0; border-color: rgba(255, 255, 255, 0.22); }
-    .seg-btn.active-crimson {
-      border-color: #ff003c;
-      color: #ff003c;
-      background: rgba(255, 0, 60, 0.12);
-      box-shadow: 0 0 14px rgba(255, 0, 60, 0.28);
-    }
-    .seg-btn.active-blue {
-      border-color: #008cff;
-      color: #58f8ff;
-      background: rgba(0, 140, 255, 0.16);
-      box-shadow: 0 0 14px rgba(0, 140, 255, 0.35);
-    }
-    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
-    .dot-crim { background: #ff003c; box-shadow: 0 0 7px #ff003c; }
-    .dot-blue { background: #008cff; box-shadow: 0 0 7px #008cff; }
-
-    /* Speed Slider */
-    .speed-hdr { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; margin-bottom: 8px; }
-    .speed-val {
+    .win-btn:hover {
       color: var(--secondary);
-      font-size: 13px;
-      font-weight: 800;
-      font-family: Consolas, monospace;
-      text-shadow: 0 0 10px rgba(0, 240, 255, 0.55);
+      border-color: var(--secondary);
+      background: var(--secondary-dim);
     }
+    .win-btn.close:hover {
+      color: #ffffff;
+      border-color: var(--primary);
+      background: var(--primary);
+    }
+
+    /* Top Nav Tabs */
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 0 6px;
+      border-bottom: 1px solid var(--primary-dim);
+      margin-bottom: 9px;
+    }
+    .keycap {
+      font-size: 9px;
+      padding: 2px 5px;
+      border: 1px solid var(--primary-dim);
+      color: var(--text-dim);
+      background: rgba(0, 0, 0, 0.35);
+    }
+    .tabs {
+      display: flex;
+      gap: 12px;
+    }
+    .tab-btn {
+      position: relative;
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 4px 4px 6px;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+    .tab-btn:hover { color: var(--text-main); }
+    .tab-btn.active {
+      color: var(--secondary);
+    }
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--secondary);
+      box-shadow: 0 0 8px var(--secondary);
+    }
+
+    /* Views */
+    .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .view { display: none; flex: 1; flex-direction: column; min-height: 0; }
+    .view.active { display: flex; }
+
+    /* Identity Card (CAPRI-inspired) */
+    .id-card {
+      border: 1px solid var(--primary-dim);
+      background: var(--bg-panel);
+      padding: 9px;
+      margin-bottom: 10px;
+    }
+    .id-top {
+      display: flex;
+      gap: 10px;
+    }
+    .avatar-box {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      border: 1px solid var(--primary);
+      background: #08050a;
+      padding: 5px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .avatar-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .avatar-tag {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 8px;
+      font-weight: 800;
+      text-align: center;
+      padding: 1px 0;
+      letter-spacing: 0.08em;
+    }
+    .id-meta { flex: 1; min-width: 0; }
+    .id-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .id-name { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; }
+    .id-badge {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border: 1px solid var(--secondary);
+      color: var(--secondary);
+      background: var(--secondary-dim);
+    }
+    .energy-bar {
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      margin-bottom: 7px;
+      overflow: hidden;
+    }
+    .energy-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      box-shadow: 0 0 8px var(--secondary);
+    }
+    .specs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 10px;
+      font-size: 9px;
+    }
+    .spec-k { color: var(--text-dim); letter-spacing: 0.06em; }
+    .spec-v { color: var(--text-main); font-weight: 700; }
+
+    .id-subrow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px solid var(--primary-dim);
+      font-size: 9.5px;
+    }
+    .mini-box {
+      border: 1px solid var(--primary);
+      padding: 2px 10px;
+      color: var(--text-main);
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.03);
+      cursor: pointer;
+    }
+    .mini-box:hover { border-color: var(--secondary); color: var(--secondary); }
+
+    /* Tactical Tiles Section */
+    .sec-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+    }
+    .sec-hdr span em { font-style: normal; color: var(--secondary); }
+
+    .tile-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .tile {
+      position: relative;
+      border: 1px solid var(--primary-dim);
+      background: var(--bg-card);
+      padding: 8px 4px 7px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+    .tile:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .tile.selected {
+      border-color: var(--secondary);
+      background: rgba(0, 240, 255, 0.07);
+      box-shadow: 0 0 12px var(--secondary-dim);
+    }
+    .tile.selected::before,
+    .tile.selected::after {
+      content: "";
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-color: var(--secondary);
+      border-style: solid;
+    }
+    .tile.selected::before { top: -2px; left: -2px; border-width: 2px 0 0 2px; }
+    .tile.selected::after { bottom: -2px; right: -2px; border-width: 0 2px 2px 0; }
+
+    .tile-tag {
+      font-size: 8px;
+      color: var(--text-dim);
+      text-align: left;
+      margin-bottom: 4px;
+      letter-spacing: 0.06em;
+    }
+    .tile img {
+      width: 30px;
+      height: 30px;
+      image-rendering: pixelated;
+      margin: 2px 0 4px;
+    }
+    .tile-lbl {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--text-main);
+    }
+
+    /* All 28 Cursors Mini Grid (CURSORS tab) */
+    .all-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 2px;
+      margin-bottom: 8px;
+    }
+    .all-grid::-webkit-scrollbar { width: 4px; }
+    .all-grid::-webkit-scrollbar-thumb { background: var(--primary); }
+    .mini-cur {
+      border: 1px solid var(--primary-dim);
+      background: var(--bg-card);
+      padding: 5px 2px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .mini-cur:hover, .mini-cur.selected { border-color: var(--secondary); background: var(--secondary-dim); }
+    .mini-cur img { width: 24px; height: 24px; image-rendering: pixelated; display: block; margin: 0 auto 2px; }
+    .mini-cur span { font-size: 7px; color: var(--text-dim); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Motion Tab */
+    .motion-card {
+      border: 1px solid var(--primary-dim);
+      background: var(--bg-panel);
+      padding: 12px;
+      margin-bottom: 9px;
+    }
+    .m-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     input[type="range"] {
       -webkit-appearance: none;
       width: 100%;
       height: 6px;
-      border-radius: 999px;
-      background: #1a1c2b;
+      background: #1a1018;
+      border: 1px solid var(--primary-dim);
       outline: none;
       cursor: grab;
     }
@@ -248,285 +398,392 @@
       -webkit-appearance: none;
       width: 16px;
       height: 16px;
-      border-radius: 50%;
       background: var(--primary);
       border: 2px solid var(--secondary);
-      box-shadow: 0 0 14px var(--glow);
       cursor: grabbing;
-      transition: transform 0.1s;
     }
-    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
-    .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    .chip-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
     .chip {
-      padding: 5px 0;
-      border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: #0b0c13;
-      color: #94a3b8;
-      font-size: 11px;
+      padding: 6px 0;
+      border: 1px solid var(--primary-dim);
+      background: var(--bg-card);
+      color: var(--text-dim);
+      font-family: inherit;
+      font-size: 10px;
       font-weight: 700;
-      font-family: Consolas, monospace;
       cursor: pointer;
-      transition: 0.12s;
     }
-    .chip:hover { color: #ffffff; border-color: var(--primary); }
-    .chip.active {
-      border-color: var(--primary);
-      color: var(--primary);
-      background: rgba(255, 255, 255, 0.06);
-      box-shadow: 0 0 12px var(--glow);
-    }
+    .chip.active { border-color: var(--secondary); color: var(--secondary); background: var(--secondary-dim); }
 
-    /* Live Preview Pads */
-    .test-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
-    .pad {
+    /* Bottom Action Dock (CAPRI-inspired) */
+    .dock {
+      margin-top: auto;
+      border: 1px solid var(--primary-dim);
+      background: var(--bg-panel);
+      padding: 9px 10px;
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .dock-ico {
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--primary);
+      background: #08050a;
+      display: flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      padding: 8px 2px;
-      border-radius: 7px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: #090a10;
-      transition: 0.14s ease;
+      flex-shrink: 0;
     }
-    .pad:hover {
-      border-color: var(--secondary);
-      background: rgba(0, 240, 255, 0.07);
-      box-shadow: 0 0 14px rgba(0, 240, 255, 0.24);
-      transform: translateY(-2px);
-    }
-    .pad img { width: 28px; height: 28px; image-rendering: pixelated; }
-    .pad-lbl { font-size: 9px; font-weight: 800; letter-spacing: 0.06em; color: #cbd5e1; }
-    .pad:hover .pad-lbl { color: var(--secondary); }
-
-    /* Bottom Actions */
-    .actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 2px; }
-    .btn-primary {
-      padding: 10px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--primary);
-      background: var(--primary-grad);
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      cursor: pointer;
-      box-shadow: 0 0 16px var(--glow);
-      transition: 0.14s ease;
-    }
-    .btn-primary:hover { filter: brightness(1.12); transform: translateY(-1px); }
-    .btn-secondary {
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: #10111a;
-      color: #cbd5e1;
+    .dock-ico img { width: 28px; height: 28px; image-rendering: pixelated; }
+    .dock-info { flex: 1; min-width: 0; }
+    .dock-title { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; }
+    .dock-desc { font-size: 9px; color: var(--text-dim); margin-top: 2px; line-height: 1.3; }
+    .dock-btn {
+      padding: 8px 13px;
+      border: 1px solid var(--secondary);
+      background: var(--secondary);
+      color: #050a10;
+      font-family: inherit;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 900;
+      letter-spacing: 0.06em;
       cursor: pointer;
-      transition: 0.14s ease;
+      transition: 0.12s;
+      flex-shrink: 0;
     }
-    .btn-secondary:hover {
-      border-color: var(--secondary);
-      color: var(--secondary);
-      box-shadow: 0 0 12px rgba(0, 240, 255, 0.2);
+    .dock-btn:hover { filter: brightness(1.12); box-shadow: 0 0 14px var(--secondary); }
+
+    /* Footer bar */
+    .foot-btns {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 8px;
     }
-    .status-line {
-      margin-top: 7px;
-      font-size: 10.5px;
-      color: var(--secondary);
-      text-align: center;
-      font-family: Consolas, monospace;
-      min-height: 14px;
+    .foot-tag { font-size: 9.5px; font-weight: 800; color: var(--primary); letter-spacing: 0.06em; }
+    .foot-btn {
+      flex: 1;
+      padding: 4px 6px;
+      border: 1px solid var(--primary-dim);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
     }
+    .foot-btn:hover { border-color: var(--secondary); color: var(--secondary); }
+    .foot-links {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 8.5px;
+      color: var(--text-dim);
+    }
+    .foot-links span.status-msg { color: var(--secondary); }
   </style>
 </head>
 <body>
-  <div class="hud-shell">
-    <div class="corner c-tr"></div>
-    <div class="corner c-bl"></div>
-
-    <div>
-      <div class="hdr">
-        <div class="logo-frame">
-          <div class="logo-inner">
-            <img class="logo" src="/icons/icon48.png" alt="PK GlitchX" />
-          </div>
+  <div class="frame">
+    <div class="rail"></div>
+    <div class="main">
+      <!-- Custom Frameless Titlebar -->
+      <div class="titlebar" id="titlebar">
+        <div class="tb-left">
+          <span class="tb-title" id="headerTitle">HOME</span>
         </div>
-        <div class="hdr-mid">
-          <div class="title">PK GLITCHX</div>
-          <div class="ver">WINDOWS CURSOR ENGINE</div>
-        </div>
-        <span class="pill" id="statusPill">ACTIVE</span>
-      </div>
-
-      <div class="card">
-        <div class="label">Color Theme</div>
-        <div class="seg">
-          <button class="seg-btn" id="themeCrimson">
-            <span class="dot dot-crim"></span> Crimson
-          </button>
-          <button class="seg-btn" id="themeBlue">
-            <span class="dot dot-blue"></span> Cyber Blue
-          </button>
+        <div class="tb-right">
+          <span class="pts-pill" id="ptsPill">28 CUR</span>
+          <button class="win-btn" id="minBtn" title="Minimize">—</button>
+          <button class="win-btn close" id="closeBtn" title="Close">×</button>
         </div>
       </div>
 
-      <div class="card">
-        <div class="row">
-          <div>
-            <div class="label">Live Animations</div>
-            <div class="sub">Animate Windows .ani loops</div>
+      <!-- Navigation Tabs -->
+      <div class="nav">
+        <span class="keycap">Q</span>
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="home">HOME</button>
+          <button class="tab-btn" data-tab="cursors">CURSORS</button>
+          <button class="tab-btn" data-tab="motion">MOTION</button>
+          <button class="tab-btn" data-tab="system">SYSTEM</button>
+        </div>
+        <span class="keycap">E</span>
+      </div>
+
+      <div class="content">
+        <!-- HOME VIEW -->
+        <div class="view active" id="view-home">
+          <div class="id-card">
+            <div class="id-top">
+              <div class="avatar-box">
+                <img id="avatarImg" src="/assets/cursors/normal.cur" alt="PK GlitchX" />
+                <div class="avatar-tag">PK GLITCHX</div>
+              </div>
+              <div class="id-meta">
+                <div class="id-head">
+                  <span class="id-name">PK GLITCHX</span>
+                  <span class="id-badge" id="engineBadge">ACTIVE</span>
+                </div>
+                <div class="energy-bar"><div class="energy-fill"></div></div>
+                <div class="specs-grid">
+                  <div><div class="spec-k">THEME</div><div class="spec-v" id="specTheme">CRIMSON</div></div>
+                  <div><div class="spec-k">SLOTS</div><div class="spec-v">17 / 17 WIN</div></div>
+                  <div><div class="spec-k">MOTION</div><div class="spec-v" id="specMotion">FULL 1.0x</div></div>
+                  <div><div class="spec-k">PACK</div><div class="spec-v">32x32 + ANI</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="id-subrow">
+              <span class="spec-k">QUICK SWAP THEME:</span>
+              <button class="mini-box" id="quickThemeBtn">CRIMSON / BLUE ▶</button>
+            </div>
           </div>
-          <label class="switch">
-            <input type="checkbox" id="animToggle" />
-            <span class="slider"></span>
-          </label>
+
+          <div class="sec-hdr">
+            <span>MODULES <em>[4]</em></span>
+            <span class="spec-k">CLICK TO CONFIGURE</span>
+          </div>
+
+          <div class="tile-grid">
+            <div class="tile selected" data-mod="crimson" id="tileCrimson">
+              <div class="tile-tag">THEME</div>
+              <img src="/assets/cursors/normal.cur" alt="Crimson" />
+              <div class="tile-lbl">CRIMSON</div>
+            </div>
+            <div class="tile" data-mod="blue" id="tileBlue">
+              <div class="tile-tag">THEME</div>
+              <img src="/assets/cursors_blue/normal.cur" alt="Blue" />
+              <div class="tile-lbl">BLUE</div>
+            </div>
+            <div class="tile" data-mod="anim" id="tileAnim">
+              <div class="tile-tag">LOOP</div>
+              <img id="tileAnimImg" src="/assets/cursors/anim/busy_0.cur" alt="Anim" />
+              <div class="tile-lbl" id="tileAnimLbl">ANIM ON</div>
+            </div>
+            <div class="tile" data-mod="zoom" id="tileZoom">
+              <div class="tile-tag">WEB</div>
+              <img id="tileZoomImg" src="/assets/cursors/zoom-in.cur" alt="Zoom" />
+              <div class="tile-lbl">28 PACK</div>
+            </div>
+          </div>
         </div>
 
-        <div class="speed-hdr">
-          <span class="label">Animation Speed</span>
-          <span class="speed-val" id="speedLabel">1.0x</span>
+        <!-- CURSORS VIEW -->
+        <div class="view" id="view-cursors">
+          <div class="sec-hdr">
+            <span>ALL ASSETS <em>[28]</em></span>
+            <span class="spec-k" id="curThemeLbl">CRIMSON</span>
+          </div>
+          <div class="all-grid" id="allGrid"></div>
         </div>
-        <input type="range" id="speedSlider" min="0.5" max="2.0" step="0.1" value="1.0" />
-        <div class="presets">
-          <button class="chip" data-speed="0.5">0.5x</button>
-          <button class="chip" data-speed="1.0">1.0x</button>
-          <button class="chip" data-speed="1.5">1.5x</button>
-          <button class="chip" data-speed="2.0">2.0x</button>
+
+        <!-- MOTION VIEW -->
+        <div class="view" id="view-motion">
+          <div class="motion-card">
+            <div class="m-row">
+              <div>
+                <div class="dock-title">WINDOWS .ANI ANIMATIONS</div>
+                <div class="dock-desc">12-frame busy &amp; working loops</div>
+              </div>
+              <button class="mini-box" id="motionToggleBtn">ENABLED</button>
+            </div>
+            <div class="m-row" style="margin-top: 12px;">
+              <span class="dock-title">PLAYBACK SPEED</span>
+              <span class="spec-v" id="speedLbl" style="color: var(--secondary);">1.0x</span>
+            </div>
+            <input type="range" id="speedSlider" min="0.5" max="2.0" step="0.1" value="1.0" />
+            <div class="chip-row">
+              <button class="chip" data-speed="0.5">0.5x</button>
+              <button class="chip" data-speed="1.0">1.0x</button>
+              <button class="chip" data-speed="1.5">1.5x</button>
+              <button class="chip" data-speed="2.0">2.0x</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SYSTEM VIEW -->
+        <div class="view" id="view-system">
+          <div class="motion-card">
+            <div class="dock-title" style="margin-bottom: 6px;">WINDOWS 11 INTEGRATION</div>
+            <div class="dock-desc" style="margin-bottom: 10px;">
+              Writes all 17 system slots to HKCU\Control Panel\Cursors and calls SystemParametersInfoW(SPI_SETCURSORS) live.
+            </div>
+            <button class="foot-btn" id="sysRestoreBtn" style="width: 100%; padding: 8px;">RESTORE WINDOWS DEFAULT</button>
+          </div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="label">Live Preview</div>
-        <div class="test-strip">
-          <div class="pad" id="padArrow">
-            <img id="imgArrow" src="/assets/cursors/normal.cur" alt="Arrow" />
-            <span class="pad-lbl">ARROW</span>
-          </div>
-          <div class="pad" id="padLink">
-            <img id="imgLink" src="/assets/cursors/link.cur" alt="Link" />
-            <span class="pad-lbl">LINK</span>
-          </div>
-          <div class="pad" id="padWait">
-            <img id="imgWait" src="/assets/cursors/anim/busy_0.cur" alt="Wait" />
-            <span class="pad-lbl">WAIT</span>
-          </div>
-          <div class="pad" id="padGrab">
-            <img id="imgGrab" src="/assets/cursors/grab.cur" alt="Grab" />
-            <span class="pad-lbl">GRAB</span>
-          </div>
-          <div class="pad" id="padZoom">
-            <img id="imgZoom" src="/assets/cursors/zoom-in.cur" alt="Zoom" />
-            <span class="pad-lbl">ZOOM</span>
-          </div>
+      <!-- Bottom Action Dock -->
+      <div class="dock">
+        <div class="dock-ico"><img id="dockImg" src="/assets/cursors/normal.cur" alt="Selected" /></div>
+        <div class="dock-info">
+          <div class="dock-title" id="dockTitle">CRIMSON PACK</div>
+          <div class="dock-desc" id="dockDesc">Apply #FF003C glitch cursors live across Windows 11.</div>
         </div>
+        <button class="dock-btn" id="applyBtn">APPLY [F]</button>
       </div>
-    </div>
 
-    <div>
-      <div class="actions">
-        <button class="btn-primary" id="applyBtn">APPLY TO WINDOWS</button>
-        <button class="btn-secondary" id="restoreBtn">RESTORE DEFAULT</button>
+      <div class="foot-btns">
+        <span class="foot-tag">PK GLITCHX</span>
+        <button class="foot-btn" id="hideBtn">HIDE</button>
+        <button class="foot-btn" id="restoreBtn">RESTORE</button>
+        <button class="foot-btn" id="quitBtn">QUIT</button>
       </div>
-      <div class="status-line" id="statusLine">Ready</div>
+
+      <div class="foot-links">
+        <span>v1.4 // Windows + Web</span>
+        <span class="status-msg" id="statusMsg">SYS_READY</span>
+      </div>
     </div>
   </div>
 
   <script>
-    const state = { theme: "crimson", animations: true, speed: 1.0, active: true };
-    const animToggle = document.getElementById("animToggle");
+    const ALL_CURSORS = [
+      ["normal.cur", "0,0"], ["link.cur", "10,0"], ["text.cur", "15,15"], ["anim/busy_0.cur", "16,16"],
+      ["anim/working_0.cur", "0,0"], ["precision.cur", "16,16"], ["unavailable.cur", "16,16"], ["help.cur", "0,0"],
+      ["handwriting.cur", "0,31"], ["alternate.cur", "16,0"], ["location.cur", "16,31"], ["person.cur", "16,16"],
+      ["resize_ns.cur", "16,16"], ["resize_ew.cur", "16,16"], ["resize_nwse.cur", "16,16"], ["resize_nesw.cur", "16,16"],
+      ["move.cur", "16,16"], ["alias.cur", "0,0"], ["copy.cur", "0,0"], ["no-drop.cur", "0,0"],
+      ["cell.cur", "16,16"], ["grab.cur", "16,16"], ["grabbing.cur", "16,16"], ["all-scroll.cur", "16,16"],
+      ["col-resize.cur", "16,16"], ["row-resize.cur", "16,16"], ["zoom-in.cur", "13,13"], ["zoom-out.cur", "13,13"]
+    ];
+
+    const state = { theme: "crimson", animations: true, speed: 1.0, active: true, tab: "home", mod: "crimson" };
+    const tabs = Array.from(document.querySelectorAll(".tab-btn"));
+    const views = {
+      home: document.getElementById("view-home"),
+      cursors: document.getElementById("view-cursors"),
+      motion: document.getElementById("view-motion"),
+      system: document.getElementById("view-system")
+    };
+    const tabOrder = ["home", "cursors", "motion", "system"];
+
+    const headerTitle = document.getElementById("headerTitle");
+    const avatarImg = document.getElementById("avatarImg");
+    const engineBadge = document.getElementById("engineBadge");
+    const specTheme = document.getElementById("specTheme");
+    const specMotion = document.getElementById("specMotion");
+    const tileAnimImg = document.getElementById("tileAnimImg");
+    const tileAnimLbl = document.getElementById("tileAnimLbl");
+    const tileZoomImg = document.getElementById("tileZoomImg");
+    const dockImg = document.getElementById("dockImg");
+    const dockTitle = document.getElementById("dockTitle");
+    const dockDesc = document.getElementById("dockDesc");
+    const statusMsg = document.getElementById("statusMsg");
     const speedSlider = document.getElementById("speedSlider");
-    const speedLabel = document.getElementById("speedLabel");
-    const statusPill = document.getElementById("statusPill");
-    const statusLine = document.getElementById("statusLine");
-    const themeCrimson = document.getElementById("themeCrimson");
-    const themeBlue = document.getElementById("themeBlue");
-    const applyBtn = document.getElementById("applyBtn");
-    const restoreBtn = document.getElementById("restoreBtn");
+    const speedLbl = document.getElementById("speedLbl");
+    const motionToggleBtn = document.getElementById("motionToggleBtn");
+    const allGrid = document.getElementById("allGrid");
+    const curThemeLbl = document.getElementById("curThemeLbl");
 
-    const padArrow = document.getElementById("padArrow");
-    const padLink = document.getElementById("padLink");
-    const padWait = document.getElementById("padWait");
-    const padGrab = document.getElementById("padGrab");
-    const padZoom = document.getElementById("padZoom");
-    const imgArrow = document.getElementById("imgArrow");
-    const imgLink = document.getElementById("imgLink");
-    const imgWait = document.getElementById("imgWait");
-    const imgGrab = document.getElementById("imgGrab");
-    const imgZoom = document.getElementById("imgZoom");
-    const chips = Array.from(document.querySelectorAll(".chip"));
-
-    let waitTimer = null;
     let waitIdx = 0;
+    let waitTimer = null;
 
-    function updatePreviews() {
-      const base = state.theme === "blue" ? "/assets/cursors_blue" : "/assets/cursors";
-      document.body.style.cursor = `url("${base}/normal.cur"), default`;
+    function baseDir() {
+      return state.theme === "blue" ? "/assets/cursors_blue" : "/assets/cursors";
+    }
 
-      imgArrow.src = `${base}/normal.cur`;
-      imgLink.src = `${base}/link.cur`;
-      imgGrab.src = `${base}/grab.cur`;
-      imgZoom.src = `${base}/zoom-in.cur`;
+    function setTab(name) {
+      state.tab = name;
+      headerTitle.textContent = name.toUpperCase();
+      tabs.forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+      Object.entries(views).forEach(([k, v]) => v.classList.toggle("active", k === name));
+      if (name === "cursors") {
+        buildAllGrid();
+      }
+    }
 
-      padArrow.style.cursor = `url("${base}/normal.cur"), default`;
-      padLink.style.cursor = `url("${base}/link.cur"), pointer`;
-      padGrab.style.cursor = `url("${base}/grab.cur"), grab`;
-      padZoom.style.cursor = `url("${base}/zoom-in.cur"), zoom-in`;
+    function buildAllGrid() {
+      const b = baseDir();
+      allGrid.innerHTML = "";
+      for (const [fn, hs] of ALL_CURSORS) {
+        const cleanName = fn.replace("anim/", "").replace("_0.cur", ".ani").replace(".cur", "");
+        const item = document.createElement("div");
+        item.className = "mini-cur";
+        item.style.cursor = `url("${b}/${fn}"), default`;
+        item.innerHTML = `<img src="${b}/${fn}" alt="${cleanName}" /><span>${cleanName}</span>`;
+        item.addEventListener("click", () => {
+          document.querySelectorAll(".mini-cur").forEach((x) => x.classList.remove("selected"));
+          item.classList.add("selected");
+          dockImg.src = `${b}/${fn}`;
+          dockTitle.textContent = cleanName.toUpperCase();
+          dockDesc.textContent = `Hotspot: (${hs}) | Hover tile to test live.`;
+        });
+        allGrid.appendChild(item);
+      }
+    }
 
+    function startBusyAnim() {
       if (waitTimer !== null) {
         clearInterval(waitTimer);
         waitTimer = null;
       }
+      const b = baseDir();
       if (!state.animations) {
-        imgWait.src = `${base}/anim/busy_0.cur`;
-        padWait.style.cursor = `url("${base}/anim/busy_0.cur"), wait`;
+        tileAnimImg.src = `${b}/anim/busy_0.cur`;
         return;
       }
       const delay = Math.max(25, Math.round(65 / Math.max(0.25, state.speed)));
       waitTimer = setInterval(() => {
         waitIdx = (waitIdx + 1) % 12;
-        const src = `${base}/anim/busy_${waitIdx}.cur`;
-        imgWait.src = src;
-        padWait.style.cursor = `url("${src}"), wait`;
+        tileAnimImg.src = `${b}/anim/busy_${waitIdx}.cur`;
       }, delay);
     }
 
-    function updateSliderVisual() {
-      const pct = ((state.speed - 0.5) / 1.5) * 100;
-      const c1 = state.theme === "blue" ? "#008cff" : "#ff003c";
-      const c2 = state.theme === "blue" ? "#58f8ff" : "#00f0ff";
-      speedSlider.style.background = `linear-gradient(90deg, ${c1} 0%, ${c2} ${pct}%, #1a1c2b ${pct}%)`;
-      chips.forEach((c) => {
+    function render() {
+      const b = baseDir();
+      document.body.classList.toggle("theme-blue", state.theme === "blue");
+      document.body.style.cursor = `url("${b}/normal.cur"), default`;
+
+      avatarImg.src = `${b}/normal.cur`;
+      tileZoomImg.src = `${b}/zoom-in.cur`;
+      specTheme.textContent = state.theme === "blue" ? "CYBER BLUE" : "CRIMSON";
+      curThemeLbl.textContent = state.theme === "blue" ? "CYBER BLUE" : "CRIMSON";
+      specMotion.textContent = state.animations ? `FULL ${state.speed.toFixed(1)}x` : "STATIC";
+      engineBadge.textContent = state.active ? "ACTIVE" : "DEFAULT";
+      tileAnimLbl.textContent = state.animations ? "ANIM ON" : "STATIC";
+      motionToggleBtn.textContent = state.animations ? "ENABLED" : "DISABLED";
+      speedSlider.value = String(state.speed);
+      speedLbl.textContent = `${state.speed.toFixed(1)}x`;
+
+      document.querySelectorAll(".chip").forEach((c) => {
         c.classList.toggle("active", Math.abs(Number(c.dataset.speed) - state.speed) < 0.05);
       });
+
+      document.querySelectorAll(".tile").forEach((t) => {
+        t.classList.toggle("selected", t.dataset.mod === state.mod);
+      });
+
+      if (state.mod === "crimson") {
+        dockImg.src = "/assets/cursors/normal.cur";
+        dockTitle.textContent = "CRIMSON PACK";
+        dockDesc.textContent = "Apply #FF003C glitch cursors live across Windows 11.";
+      } else if (state.mod === "blue") {
+        dockImg.src = "/assets/cursors_blue/normal.cur";
+        dockTitle.textContent = "CYBER BLUE PACK";
+        dockDesc.textContent = "Apply #008CFF cyber blue glitch cursors live.";
+      } else if (state.mod === "anim") {
+        dockImg.src = `${b}/anim/busy_0.cur`;
+        dockTitle.textContent = state.animations ? "ANIMATIONS: ON" : "ANIMATIONS: OFF";
+        dockDesc.textContent = `12-frame .ani loops at ${state.speed.toFixed(1)}x speed.`;
+      } else {
+        dockImg.src = `${b}/zoom-in.cur`;
+        dockTitle.textContent = "FULL 28-ASSET PACK";
+        dockDesc.textContent = "Click CURSORS tab to inspect all 28 glitch cursors.";
+      }
+
+      startBusyAnim();
+      if (state.tab === "cursors") {
+        buildAllGrid();
+      }
     }
 
-    function render() {
-      document.body.classList.toggle("theme-blue", state.theme === "blue");
-      themeCrimson.classList.toggle("active-crimson", state.theme === "crimson");
-      themeBlue.classList.toggle("active-blue", state.theme === "blue");
-      animToggle.checked = state.animations;
-      speedSlider.value = String(state.speed);
-      speedLabel.textContent = `${state.speed.toFixed(1)}x`;
-
-      statusPill.textContent = state.active ? "ACTIVE" : "DEFAULT";
-      statusPill.classList.toggle("off", !state.active);
-
-      updateSliderVisual();
-      updatePreviews();
-    }
-
-    themeCrimson.addEventListener("click", () => { state.theme = "crimson"; render(); });
-    themeBlue.addEventListener("click", () => { state.theme = "blue"; render(); });
-    animToggle.addEventListener("change", () => { state.animations = animToggle.checked; render(); });
-    speedSlider.addEventListener("input", () => { state.speed = Number(speedSlider.value) || 1.0; render(); });
-    chips.forEach((c) => c.addEventListener("click", () => { state.speed = Number(c.dataset.speed); render(); }));
-
-    applyBtn.addEventListener("click", async () => {
-      statusLine.textContent = "Applying cursors to Windows...";
+    async function applyNow() {
+      statusMsg.textContent = "APPLYING...";
       const res = await fetch("/api/apply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -535,20 +792,63 @@
       const data = await res.json();
       state.active = Boolean(data.ok);
       render();
-      statusLine.textContent = data.ok ? `Applied ${state.theme.toUpperCase()} live` : (data.error || "Failed");
-    });
+      statusMsg.textContent = data.ok ? `APPLIED_${state.theme.toUpperCase()}` : "APPLY_ERR";
+    }
 
-    restoreBtn.addEventListener("click", async () => {
-      statusLine.textContent = "Restoring Windows Default...";
+    async function restoreNow() {
+      statusMsg.textContent = "RESTORING...";
       const res = await fetch("/api/restore", { method: "POST" });
       const data = await res.json();
       state.active = false;
       render();
-      statusLine.textContent = data.ok ? "Restored Windows Default" : (data.error || "Failed");
+      statusMsg.textContent = data.ok ? "RESTORED_DEFAULT" : "RESTORE_ERR";
+    }
+
+    // Draggable custom titlebar via Win32
+    document.getElementById("titlebar").addEventListener("mousedown", (e) => {
+      if (e.target.closest("button")) return;
+      fetch("/api/drag", { method: "POST" });
+    });
+    document.getElementById("minBtn").addEventListener("click", () => fetch("/api/minimize", { method: "POST" }));
+    document.getElementById("hideBtn").addEventListener("click", () => fetch("/api/minimize", { method: "POST" }));
+    document.getElementById("closeBtn").addEventListener("click", () => fetch("/api/quit", { method: "POST" }));
+    document.getElementById("quitBtn").addEventListener("click", () => fetch("/api/quit", { method: "POST" }));
+
+    tabs.forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
+
+    document.getElementById("quickThemeBtn").addEventListener("click", () => {
+      state.theme = state.theme === "crimson" ? "blue" : "crimson";
+      state.mod = state.theme;
+      render();
+    });
+
+    document.getElementById("tileCrimson").addEventListener("click", () => { state.theme = "crimson"; state.mod = "crimson"; render(); });
+    document.getElementById("tileBlue").addEventListener("click", () => { state.theme = "blue"; state.mod = "blue"; render(); });
+    document.getElementById("tileAnim").addEventListener("click", () => { state.animations = !state.animations; state.mod = "anim"; render(); });
+    document.getElementById("tileZoom").addEventListener("click", () => { state.mod = "zoom"; setTab("cursors"); render(); });
+
+    motionToggleBtn.addEventListener("click", () => { state.animations = !state.animations; render(); });
+    speedSlider.addEventListener("input", () => { state.speed = Number(speedSlider.value) || 1.0; render(); });
+    document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => { state.speed = Number(c.dataset.speed); render(); }));
+
+    document.getElementById("applyBtn").addEventListener("click", applyNow);
+    document.getElementById("restoreBtn").addEventListener("click", restoreNow);
+    document.getElementById("sysRestoreBtn").addEventListener("click", restoreNow);
+
+    document.addEventListener("keydown", (e) => {
+      const k = e.key.toLowerCase();
+      if (k === "q" || k === "e") {
+        const idx = tabOrder.indexOf(state.tab);
+        const next = (idx + (k === "e" ? 1 : tabOrder.length - 1)) % tabOrder.length;
+        setTab(tabOrder[next]);
+      } else if (k === "f") {
+        applyNow();
+      }
     });
 
     fetch("/api/state").then((r) => r.json()).then((cfg) => {
       Object.assign(state, cfg);
+      state.mod = state.theme;
       render();
     });
   </script>
