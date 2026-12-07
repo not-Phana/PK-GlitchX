@@ -418,7 +418,38 @@ def _find_chromium_app_browser():
     return None
 
 
+def _ensure_native_exe():
+    """Compile pk_glitchx_ui.cs into PKGlitchX.exe if missing or outdated."""
+    cs_path = os.path.join(APP_DIR, "pk_glitchx_ui.cs")
+    exe_path = os.path.join(APP_DIR, "PKGlitchX.exe")
+    if os.path.isfile(exe_path) and os.path.isfile(cs_path):
+        if os.path.getmtime(exe_path) >= os.path.getmtime(cs_path):
+            return exe_path
+    fx = r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319"
+    csc = os.path.join(fx, "csc.exe")
+    if os.path.isfile(csc) and os.path.isfile(cs_path):
+        refs = [
+            f"/r:{os.path.join(fx, 'WPF', 'PresentationFramework.dll')}",
+            f"/r:{os.path.join(fx, 'WPF', 'PresentationCore.dll')}",
+            f"/r:{os.path.join(fx, 'WPF', 'WindowsBase.dll')}",
+            f"/r:{os.path.join(fx, 'System.Xaml.dll')}",
+            f"/r:{os.path.join(fx, 'System.Web.Extensions.dll')}",
+            f"/r:{os.path.join(fx, 'System.Drawing.dll')}",
+            f"/r:{os.path.join(fx, 'System.Windows.Forms.dll')}",
+        ]
+        subprocess.check_call([csc, "/nologo", "/target:winexe", "/optimize+", f"/out:{exe_path}", *refs, cs_path], cwd=APP_DIR)
+        return exe_path
+    return None
+
+
 def main():
+    import sys
+    if "--legacy-http" not in sys.argv:
+        exe_path = _ensure_native_exe()
+        if exe_path and os.path.isfile(exe_path):
+            subprocess.Popen([exe_path], cwd=APP_DIR)
+            return
+
     global SERVER_REF
     server = ThreadingHTTPServer(("127.0.0.1", 0), GlitchXHandler)
     SERVER_REF = server
