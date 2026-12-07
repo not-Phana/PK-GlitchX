@@ -6,6 +6,7 @@
     animations: true,
     speed: 1.0,
     mode: "all",
+    theme: "crimson",
     disabledHosts: []
   };
 
@@ -14,46 +15,69 @@
   const speedSlider = document.getElementById("speedSlider");
   const speedLabel = document.getElementById("speedLabel");
   const statusPill = document.getElementById("statusPill");
+  const themeCrimson = document.getElementById("themeCrimson");
+  const themeBlue = document.getElementById("themeBlue");
   const modeAll = document.getElementById("modeAll");
   const modeExtras = document.getElementById("modeExtras");
   const siteBtn = document.getElementById("siteBtn");
   const resetBtn = document.getElementById("resetBtn");
+
+  const padArrow = document.getElementById("padArrow");
+  const padLink = document.getElementById("padLink");
   const padWait = document.getElementById("padWait");
-  const padWaitImg = document.getElementById("padWaitImg");
+  const padGrab = document.getElementById("padGrab");
+  const padZoom = document.getElementById("padZoom");
+  const imgArrow = document.getElementById("imgArrow");
+  const imgLink = document.getElementById("imgLink");
+  const imgWait = document.getElementById("imgWait");
+  const imgGrab = document.getElementById("imgGrab");
+  const imgZoom = document.getElementById("imgZoom");
+
   const chips = Array.from(document.querySelectorAll(".chip"));
 
   let currentHost = null;
   let waitTimer = null;
   let waitIdx = 0;
 
-  function startPadPreview(enabled, speed) {
+  function applyPopupCursors(theme, anims, speed) {
+    const base = theme === "blue" ? "cursors_blue" : "cursors";
+    document.body.style.cursor = `url("${base}/normal.cur"), default`;
+
+    imgArrow.src = `${base}/normal.cur`;
+    imgLink.src = `${base}/link.cur`;
+    imgGrab.src = `${base}/grab.cur`;
+    imgZoom.src = `${base}/zoom-in.cur`;
+
+    padArrow.style.cursor = `url("${base}/normal.cur"), default`;
+    padLink.style.cursor = `url("${base}/link.cur"), pointer`;
+    padGrab.style.cursor = `url("${base}/grab.cur"), grab`;
+    padZoom.style.cursor = `url("${base}/zoom-in.cur"), zoom-in`;
+
     if (waitTimer !== null) {
       clearInterval(waitTimer);
       waitTimer = null;
     }
-    if (!enabled) {
-      padWait.style.cursor = 'url("cursors/anim/busy_0.cur"), wait';
-      if (padWaitImg) {
-        padWaitImg.src = "cursors/anim/busy_0.cur";
-      }
+    if (!anims) {
+      padWait.style.cursor = `url("${base}/anim/busy_0.cur"), wait`;
+      imgWait.src = `${base}/anim/busy_0.cur`;
       return;
     }
     const delay = Math.max(25, Math.round(65 / Math.max(0.25, speed || 1.0)));
     waitTimer = setInterval(() => {
       waitIdx = (waitIdx + 1) % 12;
-      const src = `cursors/anim/busy_${waitIdx}.cur`;
+      const src = `${base}/anim/busy_${waitIdx}.cur`;
       padWait.style.cursor = `url("${src}"), wait`;
-      if (padWaitImg) {
-        padWaitImg.src = src;
-      }
+      imgWait.src = src;
     }, delay);
   }
 
-  function updateSliderVisual(val) {
+  function updateSliderVisual(val, theme) {
     const min = 0.5;
     const max = 2.0;
     const pct = ((val - min) / (max - min)) * 100;
-    speedSlider.style.background = `linear-gradient(90deg, #ff003c 0%, #00f0ff ${pct}%, #1a1c2b ${pct}%)`;
+    const c1 = theme === "blue" ? "#008cff" : "#ff003c";
+    const c2 = theme === "blue" ? "#58f8ff" : "#00f0ff";
+    speedSlider.style.background = `linear-gradient(90deg, ${c1} 0%, ${c2} ${pct}%, #1a1c2b ${pct}%)`;
     chips.forEach((c) => {
       c.classList.toggle("active", Math.abs(Number(c.dataset.speed) - val) < 0.05);
     });
@@ -93,20 +117,25 @@
     const anims = Boolean(cfg.animations);
     const sp = Number(cfg.speed) || 1.0;
     const mode = cfg.mode === "extras" ? "extras" : "all";
+    const theme = cfg.theme === "blue" ? "blue" : "crimson";
     const hosts = Array.isArray(cfg.disabledHosts) ? cfg.disabledHosts : [];
+
+    document.body.classList.toggle("theme-blue", theme === "blue");
+    themeCrimson.classList.toggle("active-crimson", theme === "crimson");
+    themeBlue.classList.toggle("active-blue", theme === "blue");
 
     enabledToggle.checked = enabled;
     animToggle.checked = anims;
     speedSlider.value = String(sp);
     speedLabel.textContent = `${sp.toFixed(1)}x`;
-    updateSliderVisual(sp);
+    updateSliderVisual(sp, theme);
 
     modeAll.classList.toggle("active", mode === "all");
     modeExtras.classList.toggle("active", mode === "extras");
 
     renderSiteButton(hosts);
     renderPill(enabled, hosts);
-    startPadPreview(anims, sp);
+    applyPopupCursors(theme, anims, sp);
   }
 
   function loadState() {
@@ -134,6 +163,12 @@
     chrome.storage.local.set({ animations: animToggle.checked }, loadState);
   });
 
+  [themeCrimson, themeBlue].forEach((btn) => {
+    btn.addEventListener("click", () => {
+      chrome.storage.local.set({ theme: btn.dataset.theme }, loadState);
+    });
+  });
+
   [modeAll, modeExtras].forEach((btn) => {
     btn.addEventListener("click", () => {
       chrome.storage.local.set({ mode: btn.dataset.mode }, loadState);
@@ -142,18 +177,20 @@
 
   speedSlider.addEventListener("input", () => {
     const sp = Number(speedSlider.value) || 1.0;
+    const theme = document.body.classList.contains("theme-blue") ? "blue" : "crimson";
     speedLabel.textContent = `${sp.toFixed(1)}x`;
-    updateSliderVisual(sp);
-    chrome.storage.local.set({ speed: sp }, () => startPadPreview(animToggle.checked, sp));
+    updateSliderVisual(sp, theme);
+    chrome.storage.local.set({ speed: sp }, () => applyPopupCursors(theme, animToggle.checked, sp));
   });
 
   chips.forEach((chip) => {
     chip.addEventListener("click", () => {
       const sp = Number(chip.dataset.speed);
+      const theme = document.body.classList.contains("theme-blue") ? "blue" : "crimson";
       speedSlider.value = String(sp);
       speedLabel.textContent = `${sp.toFixed(1)}x`;
-      updateSliderVisual(sp);
-      chrome.storage.local.set({ speed: sp }, () => startPadPreview(animToggle.checked, sp));
+      updateSliderVisual(sp, theme);
+      chrome.storage.local.set({ speed: sp }, () => applyPopupCursors(theme, animToggle.checked, sp));
     });
   });
 

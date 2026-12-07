@@ -61,6 +61,7 @@
     animations: true,
     speed: 1.0,
     mode: "all",
+    theme: "crimson",
     disabledHosts: []
   };
 
@@ -73,6 +74,10 @@
 
   function activeMap() {
     return state.mode === "extras" ? EXTRAS_MAP : ALL_MAP;
+  }
+
+  function cursorDir() {
+    return state.theme === "blue" ? "cursors_blue" : "cursors";
   }
 
   function isActiveOnPage() {
@@ -91,16 +96,17 @@
       existing.remove();
     }
 
+    const base = cursorDir();
     const rules = [];
     if (state.mode === "all") {
-      rules.push(`html, body { cursor: url("${chrome.runtime.getURL("cursors/normal.cur")}"), default; }`);
-      rules.push(`a, button, [role="button"], summary, select { cursor: url("${chrome.runtime.getURL("cursors/link.cur")}"), pointer; }`);
-      rules.push(`input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]), textarea, [contenteditable="true"] { cursor: url("${chrome.runtime.getURL("cursors/text.cur")}"), text; }`);
+      rules.push(`html, body { cursor: url("${chrome.runtime.getURL(`${base}/normal.cur`)}"), default; }`);
+      rules.push(`a, button, [role="button"], summary, select { cursor: url("${chrome.runtime.getURL(`${base}/link.cur`)}"), pointer; }`);
+      rules.push(`input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]), textarea, [contenteditable="true"] { cursor: url("${chrome.runtime.getURL(`${base}/text.cur`)}"), text; }`);
     }
 
     const map = activeMap();
     for (const [kw, file] of Object.entries(map)) {
-      const url = chrome.runtime.getURL(`cursors/${file}`);
+      const url = chrome.runtime.getURL(`${base}/${file}`);
       rules.push(`html [data-pk-cur="${kw}"], [data-pk-cur="${kw}"] { cursor: url("${url}"), ${kw} !important; }`);
     }
 
@@ -109,7 +115,7 @@
         continue;
       }
       for (let i = 0; i < spec.count; i++) {
-        const url = chrome.runtime.getURL(`cursors/anim/${spec.prefix}_${i}.cur`);
+        const url = chrome.runtime.getURL(`${base}/anim/${spec.prefix}_${i}.cur`);
         rules.push(`html [data-pk-cur="${kw}"][data-pk-frame="${i}"], [data-pk-cur="${kw}"][data-pk-frame="${i}"] { cursor: url("${url}"), ${kw} !important; }`);
       }
     }
@@ -246,6 +252,7 @@
 
   function syncSettings(nextCfg) {
     const modeChanged = "mode" in nextCfg && nextCfg.mode !== state.mode;
+    const themeChanged = "theme" in nextCfg && nextCfg.theme !== state.theme;
     if ("enabled" in nextCfg) {
       state.enabled = Boolean(nextCfg.enabled);
     }
@@ -258,6 +265,9 @@
     if ("mode" in nextCfg) {
       state.mode = nextCfg.mode === "extras" ? "extras" : "all";
     }
+    if ("theme" in nextCfg) {
+      state.theme = nextCfg.theme === "blue" ? "blue" : "crimson";
+    }
     if ("disabledHosts" in nextCfg) {
       state.disabledHosts = Array.isArray(nextCfg.disabledHosts) ? nextCfg.disabledHosts : [];
     }
@@ -266,7 +276,7 @@
       removeStyles();
       return;
     }
-    injectStyles(modeChanged);
+    injectStyles(modeChanged || themeChanged);
     if (lastEl && lastEl.isConnected) {
       const kw = lastEl.getAttribute("data-pk-cur");
       if (kw && !activeMap()[kw]) {
@@ -281,7 +291,7 @@
   }
 
   chrome.storage.local.get(
-    { enabled: true, animations: true, speed: 1.0, mode: "all", disabledHosts: [] },
+    { enabled: true, animations: true, speed: 1.0, mode: "all", theme: "crimson", disabledHosts: [] },
     (cfg) => syncSettings(cfg)
   );
 
