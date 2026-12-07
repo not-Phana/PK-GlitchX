@@ -40,7 +40,8 @@
     body {
       margin: 0;
       width: 344px;
-      padding: 10px;
+      padding: 8px;
+      overflow: hidden;
       background:
         radial-gradient(circle at 90% 5%, var(--glow), transparent 50%),
         radial-gradient(circle at 8% 92%, rgba(0, 240, 255, 0.15), transparent 50%),
@@ -50,11 +51,12 @@
       cursor: url("cursors/normal.cur"), default;
       user-select: none;
     }
+    ::-webkit-scrollbar { display: none; }
 
     .hud-shell {
       position: relative;
       overflow: hidden;
-      padding: 12px;
+      padding: 10px;
       background: linear-gradient(165deg, rgba(16, 17, 27, 0.96), rgba(8, 9, 14, 0.98));
       border: 1px solid var(--primary);
       box-shadow: 0 0 24px rgba(0, 0, 0, 0.7), inset 0 0 24px rgba(0, 240, 255, 0.05);
@@ -79,14 +81,14 @@
     .hdr {
       display: flex;
       align-items: center;
-      gap: 11px;
-      padding-bottom: 10px;
-      margin-bottom: 10px;
+      gap: 10px;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
     .logo-frame {
-      width: 44px;
-      height: 44px;
+      width: 38px;
+      height: 38px;
       padding: 3px;
       border-radius: 10px;
       background: linear-gradient(135deg, var(--primary), var(--secondary));
@@ -137,13 +139,13 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-left: 2px solid var(--primary);
       border-radius: 8px;
-      padding: 9px 11px;
-      margin-bottom: 8px;
+      padding: 7px 10px;
+      margin-bottom: 6px;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     }
 
-    .row { display: flex; align-items: center; justify-content: space-between; padding: 3px 0; }
-    .row + .row { border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 8px; margin-top: 6px; }
+    .row { display: flex; align-items: center; justify-content: space-between; padding: 2px 0; }
+    .row + .row { border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 6px; margin-top: 5px; }
     .label { font-size: 12.5px; font-weight: 700; color: #f8fafc; letter-spacing: 0.02em; }
     .sub { font-size: 10.5px; color: #64748b; margin-top: 1px; }
 
@@ -182,13 +184,13 @@
     }
 
     /* Segmented Tabs & Theme Picker */
-    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 7px; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 5px; }
     .seg-btn {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 7px 6px;
+      padding: 5px 6px;
       border-radius: 6px;
       border: 1px solid rgba(255, 255, 255, 0.09);
       background: #0d0e16;
@@ -222,7 +224,7 @@
     .dot-blue { background: #008cff; box-shadow: 0 0 6px #008cff; }
 
     /* Speed Slider */
-    .speed-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .speed-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
     .speed-val {
       color: var(--secondary);
       font-size: 13px;
@@ -251,9 +253,9 @@
       transition: transform 0.1s;
     }
     input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
-    .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
     .chip {
-      padding: 5px 0;
+      padding: 4px 0;
       border-radius: 6px;
       border: 1px solid rgba(255, 255, 255, 0.08);
       background: #0b0c13;
@@ -273,14 +275,14 @@
     }
 
     /* Live Preview Pads */
-    .test-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 7px; }
+    .test-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 5px; }
     .pad {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      padding: 7px 2px;
+      gap: 3px;
+      padding: 5px 2px;
       border-radius: 7px;
       border: 1px solid rgba(255, 255, 255, 0.08);
       background: #090a10;
@@ -292,7 +294,7 @@
       box-shadow: 0 0 14px rgba(0, 240, 255, 0.24);
       transform: translateY(-2px);
     }
-    .pad img { width: 26px; height: 26px; image-rendering: pixelated; }
+    .pad img { width: 24px; height: 24px; image-rendering: pixelated; }
     .pad-lbl { font-size: 9px; font-weight: 800; letter-spacing: 0.06em; color: #cbd5e1; }
     .pad:hover .pad-lbl { color: var(--secondary); }
 
