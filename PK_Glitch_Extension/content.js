@@ -99,7 +99,7 @@
     const map = activeMap();
     for (const [kw, file] of Object.entries(map)) {
       const url = chrome.runtime.getURL(`cursors/${file}`);
-      rules.push(`[data-pk-cur="${kw}"] { cursor: url("${url}"), ${kw} !important; }`);
+      rules.push(`html [data-pk-cur="${kw}"], [data-pk-cur="${kw}"] { cursor: url("${url}"), ${kw} !important; }`);
     }
 
     for (const [kw, spec] of Object.entries(ANIM_SPECS)) {
@@ -108,14 +108,27 @@
       }
       for (let i = 0; i < spec.count; i++) {
         const url = chrome.runtime.getURL(`cursors/anim/${spec.prefix}_${i}.cur`);
-        rules.push(`[data-pk-cur="${kw}"][data-pk-frame="${i}"] { cursor: url("${url}"), ${kw} !important; }`);
+        rules.push(`html [data-pk-cur="${kw}"][data-pk-frame="${i}"], [data-pk-cur="${kw}"][data-pk-frame="${i}"] { cursor: url("${url}"), ${kw} !important; }`);
       }
     }
 
     const style = document.createElement("style");
     style.id = "pk-glitch-cursor-style";
     style.textContent = rules.join("\n");
-    (document.head || document.documentElement).appendChild(style);
+    (document.documentElement || document.head).appendChild(style);
+  }
+
+  function ensureStyleOrder() {
+    if (!isActiveOnPage()) {
+      return;
+    }
+    const existing = document.getElementById("pk-glitch-cursor-style");
+    const root = document.documentElement || document.head;
+    if (!existing) {
+      injectStyles();
+    } else if (root && root.lastElementChild !== existing) {
+      root.appendChild(existing);
+    }
   }
 
   function removeStyles() {
@@ -278,7 +291,14 @@
     syncSettings(patch);
   });
 
+  document.addEventListener("DOMContentLoaded", ensureStyleOrder, { passive: true });
+  document.addEventListener("fullscreenchange", ensureStyleOrder, { passive: true });
   document.addEventListener("mouseover", (e) => applyCursorForTarget(e.target), { passive: true, capture: true });
+  document.addEventListener("mousemove", (e) => {
+    if (e.target !== lastEl) {
+      applyCursorForTarget(e.target);
+    }
+  }, { passive: true, capture: true });
   document.addEventListener("mousedown", (e) => applyCursorForTarget(e.target), { passive: true, capture: true });
   document.addEventListener("mouseup", (e) => applyCursorForTarget(e.target), { passive: true, capture: true });
   document.addEventListener("mouseleave", () => stopAnim(), { passive: true });
