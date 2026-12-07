@@ -235,6 +235,14 @@ class GlitchXHandler(BaseHTTPRequestHandler):
             self._send_file(UI_HTML)
         elif self.path == "/api/state":
             self._send_json(load_settings())
+        elif self.path == "/api/winpos":
+            u32 = ctypes.windll.user32
+            if not APP_HWND:
+                _find_app_hwnd()
+            wr = wintypes.RECT()
+            if APP_HWND:
+                u32.GetWindowRect(APP_HWND, ctypes.byref(wr))
+            self._send_json({"x": wr.left, "y": wr.top})
         elif self.path.startswith("/icons/"):
             rel = os.path.normpath(self.path[len("/icons/"):]).lstrip("\\/")
             if ".." in rel:
@@ -280,6 +288,14 @@ class GlitchXHandler(BaseHTTPRequestHandler):
                 inner_h=int(body.get("innerH", 0)),
                 dpr=float(body.get("dpr", 1.0)),
             )
+            self._send_json({"ok": True})
+        elif self.path == "/api/move":
+            if not APP_HWND:
+                _find_app_hwnd()
+            if APP_HWND:
+                x = int(body.get("x", 0))
+                y = int(body.get("y", 0))
+                ctypes.windll.user32.SetWindowPos(APP_HWND, 0, x, y, 0, 0, 0x0001 | SWP_NOZORDER)
             self._send_json({"ok": True})
         elif self.path == "/api/drag":
             if APP_HWND:
@@ -330,11 +346,11 @@ def _apply_chamfer_region(inner_w=0, inner_h=0, dpr=1.0):
     ih = int(round(inner_h * dpr)) if inner_h > 0 else cli_h
     top_chrome = max(0, cli_h - ih)
 
-    x0 = side_pad + max(0, (cli_w - iw) // 2)
+    x0 = side_pad
     y0 = top_chrome
-    x1 = x0 + iw
+    x1 = x0 + cli_w
     y1 = y0 + ih
-    chamfer = int(round(16 * dpr))
+    chamfer = int(round(14 * dpr))
 
     pts = (wintypes.POINT * 6)(
         wintypes.POINT(x0, y0),
@@ -380,7 +396,7 @@ def _strip_titlebar_when_ready():
             u32.SetWindowLongW(hwnd, GWL_STYLE, style & ~(WS_CAPTION | WS_THICKFRAME))
             sw = u32.GetSystemMetrics(0)
             sh = u32.GetSystemMetrics(1)
-            w, h = 436, 668
+            w, h = 424, 575
             x = max(0, (sw - w) // 2)
             y = max(0, (sh - h) // 2)
             u32.SetWindowPos(hwnd, 0, x, y, w, h, SWP_FRAMECHANGED | SWP_NOZORDER)
@@ -419,7 +435,7 @@ def main():
             browser,
             f"--app={url}",
             f"--user-data-dir={APP_PROFILE_DIR}",
-            "--window-size=436,668",
+            "--window-size=424,575",
             "--disable-extensions",
             "--no-first-run",
         ])

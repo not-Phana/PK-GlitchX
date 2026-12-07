@@ -56,7 +56,7 @@
       display: flex;
       border: 1px solid var(--primary);
       box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.75);
-      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
     }
 
     /* Left tactical accent rail */
@@ -235,8 +235,8 @@
       justify-content: center;
     }
     .avatar-box img {
-      width: 100%;
-      height: 100%;
+      width: 58px;
+      height: 58px;
       object-fit: contain;
     }
     .avatar-tag {
@@ -553,7 +553,7 @@
           <div class="id-card">
             <div class="id-top">
               <div class="avatar-box">
-                <img id="avatarImg" src="/assets/cursors/normal.cur" alt="PK GlitchX" />
+                <img id="avatarImg" src="/icons/icon128.png" alt="PK GlitchX" />
                 <div class="avatar-tag">PK GLITCHX</div>
               </div>
               <div class="id-meta">
@@ -772,7 +772,8 @@
       document.body.classList.toggle("theme-blue", state.theme === "blue");
       document.body.style.cursor = `url("${b}/normal.cur"), default`;
 
-      avatarImg.src = `${b}/normal.cur`;
+      avatarImg.src = state.theme === "blue" ? "/assets/cursors_blue/normal.cur" : "/icons/icon128.png";
+      avatarImg.style.imageRendering = state.theme === "blue" ? "pixelated" : "auto";
       tileZoomImg.src = `${b}/zoom-in.cur`;
       specTheme.textContent = state.theme === "blue" ? "CYBER BLUE" : "CRIMSON";
       curThemeLbl.textContent = state.theme === "blue" ? "CYBER BLUE" : "CRIMSON";
@@ -837,11 +838,29 @@
       statusMsg.textContent = data.ok ? "RESTORED_DEFAULT" : "RESTORE_ERR";
     }
 
-    // Draggable custom titlebar via Win32
-    document.getElementById("titlebar").addEventListener("mousedown", (e) => {
+    // Smooth Win32 SetWindowPos dragging on custom titlebar
+    let dragStart = null;
+    let dragPending = false;
+    document.getElementById("titlebar").addEventListener("mousedown", async (e) => {
       if (e.target.closest("button")) return;
-      fetch("/api/drag", { method: "POST" });
+      e.preventDefault();
+      const sx = e.screenX;
+      const sy = e.screenY;
+      const pos = await fetch("/api/winpos").then((r) => r.json());
+      dragStart = { sx, sy, wx: pos.x, wy: pos.y };
     });
+    window.addEventListener("mousemove", (e) => {
+      if (!dragStart || dragPending) return;
+      dragPending = true;
+      const nx = dragStart.wx + (e.screenX - dragStart.sx);
+      const ny = dragStart.wy + (e.screenY - dragStart.sy);
+      fetch("/api/move", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ x: nx, y: ny })
+      }).finally(() => { dragPending = false; });
+    });
+    window.addEventListener("mouseup", () => { dragStart = null; });
     document.getElementById("minBtn").addEventListener("click", () => fetch("/api/minimize", { method: "POST" }));
     document.getElementById("hideBtn").addEventListener("click", () => fetch("/api/minimize", { method: "POST" }));
     document.getElementById("closeBtn").addEventListener("click", () => fetch("/api/quit", { method: "POST" }));
