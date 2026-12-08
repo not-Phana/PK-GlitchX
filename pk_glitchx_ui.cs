@@ -655,7 +655,7 @@ namespace PKGlitchX
         private static Color C(byte r, byte g, byte b) { return Color.FromRgb(r, g, b); }
         private static SolidColorBrush B(Color c) { var br = new SolidColorBrush(c); br.Freeze(); return br; }
 
-        private static readonly Color ColPanelFrost = C(196, 36, 14, 20);   // Rich 77% translucent wine over Acrylic backdrop
+        private static readonly Color ColPanelFrost = C(205, 36, 14, 20);   // Rich 80% translucent wine directly over desktop
         private static readonly Color ColEdge = C(232, 66, 70);            // #E84246
         private static readonly Color ColHeadInk = C(240, 90, 94);         // #F05A5E
         private static readonly Color ColCapriInk = C(240, 96, 90);        // #F0605A
@@ -682,7 +682,6 @@ namespace PKGlitchX
         private const double PanelW = 450;
         private const double PanelH = 524;
 
-        private GlassBackdrop _backdrop;
         private IntPtr _hwnd = IntPtr.Zero;
         private AppSettings _cfg;
         private int _tabIdx = 0;
@@ -1959,9 +1958,6 @@ namespace PKGlitchX
             OnDragAreaDown(sender, e);
         }
 
-        private int _offsetPxX = 0;
-        private int _offsetPxY = 0;
-
         private void OnDragAreaDown(object sender, MouseButtonEventArgs e)
         {
             if (e.LeftButton != MouseButtonState.Pressed) return;
@@ -1972,81 +1968,16 @@ namespace PKGlitchX
             catch { }
         }
 
-        private void GetPanelScreenBounds(out int px, out int py, out int pw, out int ph, out Native.POINT[] poly)
-        {
-            double dpiX = 1.0, dpiY = 1.0;
-            var src = PresentationSource.FromVisual(this);
-            if (src != null && src.CompositionTarget != null)
-            {
-                dpiX = src.CompositionTarget.TransformToDevice.M11;
-                dpiY = src.CompositionTarget.TransformToDevice.M22;
-            }
-            _offsetPxX = (int)Math.Round(PanelX * dpiX);
-            _offsetPxY = (int)Math.Round(PanelY * dpiY);
-            Native.RECT wr;
-            Native.GetWindowRect(_hwnd, out wr);
-            px = wr.Left + _offsetPxX;
-            py = wr.Top + _offsetPxY;
-            pw = (int)Math.Round(PanelW * dpiX);
-            ph = (int)Math.Round(PanelH * dpiY);
-
-            var pts = BuildPanelPoints(PanelW, PanelH);
-            poly = new Native.POINT[pts.Count];
-            for (int i = 0; i < pts.Count; i++)
-            {
-                poly[i] = new Native.POINT
-                {
-                    X = (int)Math.Round(pts[i].X * dpiX),
-                    Y = (int)Math.Round(pts[i].Y * dpiY)
-                };
-            }
-        }
-
         private void OnSourceInitialized(object sender, EventArgs e)
         {
             _hwnd = new WindowInteropHelper(this).Handle;
-            var src = HwndSource.FromHwnd(_hwnd);
-            if (src != null) src.AddHook(WndProcHook);
-
             int noRound = Native.DWMWCP_DONOTROUND;
             Native.DwmSetWindowAttribute(_hwnd, Native.DWMWA_WINDOW_CORNER_PREFERENCE, ref noRound, 4);
-
-            int px, py, pw, ph;
-            Native.POINT[] poly;
-            GetPanelScreenBounds(out px, out py, out pw, out ph, out poly);
-            _backdrop = new GlassBackdrop(Drawing.Color.FromArgb(44, 34, 12, 18));
-            _backdrop.Create(_hwnd, px, py, pw, ph, poly);
-
-            StateChanged += (s, ev) =>
-            {
-                if (_backdrop == null) return;
-                Native.RECT wr;
-                Native.GetWindowRect(_hwnd, out wr);
-                _backdrop.SyncZOrderAndVisible(WindowState != WindowState.Minimized, wr.Left + _offsetPxX, wr.Top + _offsetPxY);
-            };
-        }
-
-        private IntPtr WndProcHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
-        {
-            if (msg == Native.WM_WINDOWPOSCHANGED && _backdrop != null && lParam != IntPtr.Zero)
-            {
-                var wp = (Native.WINDOWPOS)Marshal.PtrToStructure(lParam, typeof(Native.WINDOWPOS));
-                if ((wp.flags & Native.SWP_NOMOVE) == 0 && WindowState != WindowState.Minimized)
-                {
-                    _backdrop.SyncMove(wp.x + _offsetPxX, wp.y + _offsetPxY);
-                }
-            }
-            return IntPtr.Zero;
         }
 
         private void OnWindowClosed(object sender, EventArgs e)
         {
             if (_animTimer != null) _animTimer.Stop();
-            if (_backdrop != null)
-            {
-                _backdrop.Dispose();
-                _backdrop = null;
-            }
         }
     }
 
