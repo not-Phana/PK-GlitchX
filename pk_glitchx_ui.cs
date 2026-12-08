@@ -729,6 +729,13 @@ namespace PKGlitchX
         private List<BitmapSource> _waitFramesBlue = new List<BitmapSource>();
         private List<BitmapSource> _waitFramesInferno = new List<BitmapSource>();
         private List<BitmapSource> _waitFramesSky = new List<BitmapSource>();
+        private List<BitmapSource> _workFramesCrimson = new List<BitmapSource>();
+        private List<BitmapSource> _workFramesBlue = new List<BitmapSource>();
+        private List<BitmapSource> _workFramesInferno = new List<BitmapSource>();
+        private List<BitmapSource> _workFramesSky = new List<BitmapSource>();
+        private Image _cursorsBusyImg;
+        private Image _cursorsWorkImg;
+        private readonly Dictionary<string, Cursor> _cursorObjCache = new Dictionary<string, Cursor>();
         private int _waitIdx = 0;
         private DispatcherTimer _animTimer;
 
@@ -785,6 +792,10 @@ namespace PKGlitchX
             _waitFramesBlue = CursorBackend.LoadAniPreviewFrames("blue", "busy.ani", out ms);
             _waitFramesInferno = CursorBackend.LoadAniPreviewFrames("inferno", "busy.ani", out ms);
             _waitFramesSky = CursorBackend.LoadAniPreviewFrames("sky", "busy.ani", out ms);
+            _workFramesCrimson = CursorBackend.LoadAniPreviewFrames("crimson", "working.ani", out ms);
+            _workFramesBlue = CursorBackend.LoadAniPreviewFrames("blue", "working.ani", out ms);
+            _workFramesInferno = CursorBackend.LoadAniPreviewFrames("inferno", "working.ani", out ms);
+            _workFramesSky = CursorBackend.LoadAniPreviewFrames("sky", "working.ani", out ms);
         }
 
         private BitmapSource GetPreview(string theme, string fname)
@@ -820,13 +831,29 @@ namespace PKGlitchX
             return _waitFramesCrimson;
         }
 
+        private List<BitmapSource> GetWorkFrames()
+        {
+            if (_cfg.theme == "blue") return _workFramesBlue;
+            if (_cfg.theme == "inferno") return _workFramesInferno;
+            if (_cfg.theme == "sky") return _workFramesSky;
+            return _workFramesCrimson;
+        }
+
         private void OnAnimTick(object sender, EventArgs e)
         {
             if (!_cfg.animations) return;
-            var frames = GetWaitFrames();
-            if (frames.Count == 0 || _animCardImg == null) return;
-            _waitIdx = (_waitIdx + 1) % frames.Count;
-            _animCardImg.Source = frames[_waitIdx];
+            var waitFrames = GetWaitFrames();
+            var workFrames = GetWorkFrames();
+            if (waitFrames.Count > 0)
+            {
+                _waitIdx = (_waitIdx + 1) % waitFrames.Count;
+                if (_animCardImg != null) _animCardImg.Source = waitFrames[_waitIdx];
+                if (_cursorsBusyImg != null) _cursorsBusyImg.Source = waitFrames[_waitIdx];
+            }
+            if (workFrames.Count > 0 && _cursorsWorkImg != null)
+            {
+                _cursorsWorkImg.Source = workFrames[_waitIdx % workFrames.Count];
+            }
         }
 
         private void UpdateAnimTimer()
@@ -840,8 +867,11 @@ namespace PKGlitchX
             else
             {
                 _animTimer.Stop();
-                var frames = GetWaitFrames();
-                if (_animCardImg != null && frames.Count > 0) _animCardImg.Source = frames[0];
+                var waitFrames = GetWaitFrames();
+                var workFrames = GetWorkFrames();
+                if (_animCardImg != null && waitFrames.Count > 0) _animCardImg.Source = waitFrames[0];
+                if (_cursorsBusyImg != null && waitFrames.Count > 0) _cursorsBusyImg.Source = waitFrames[0];
+                if (_cursorsWorkImg != null && workFrames.Count > 0) _cursorsWorkImg.Source = workFrames[0];
             }
         }
 
@@ -1512,12 +1542,45 @@ namespace PKGlitchX
             return sp;
         }
 
+        private Cursor TryLoadHoverCursor(string theme, string fileName)
+        {
+            string key = theme + ":" + fileName;
+            Cursor cached;
+            if (_cursorObjCache.TryGetValue(key, out cached)) return cached;
+            string full = System.IO.Path.Combine(CursorBackend.GetPackDir(theme), fileName);
+            Cursor result = Cursors.Hand;
+            if (File.Exists(full))
+            {
+                try
+                {
+                    result = new Cursor(full);
+                }
+                catch { result = Cursors.Hand; }
+            }
+            _cursorObjCache[key] = result;
+            return result;
+        }
+
         private UIElement BuildCursorsTab()
         {
+            _cursorsBusyImg = null;
+            _cursorsWorkImg = null;
             var outer = new StackPanel();
-            outer.Children.Add(MakeText("ALL PACK CURSORS  (" + _cfg.theme.ToUpperInvariant() + ")", 12, FontWeights.Bold, ColTitleInk, _fontMain));
 
-            var grid = new System.Windows.Controls.Primitives.UniformGrid { Columns = 4, Margin = new Thickness(0, 8, 0, 0) };
+            var hdr = new DockPanel();
+            var hLeft = new StackPanel { Orientation = Orientation.Horizontal };
+            hLeft.Children.Add(MakeText("ALL PACK CURSORS  ", 12, FontWeights.Bold, ColTitleInk, _fontMain));
+            hLeft.Children.Add(MakeText("[" + _cfg.theme.ToUpperInvariant() + "]", 11.5, FontWeights.Bold, ColCyan, _fontMono));
+            DockPanel.SetDock(hLeft, Dock.Left);
+            hdr.Children.Add(hLeft);
+
+            var hHint = MakeText("HOVER TO TEST LIVE", 9.5, FontWeights.Bold, ColDim, _fontMono);
+            hHint.HorizontalAlignment = HorizontalAlignment.Right;
+            hHint.VerticalAlignment = VerticalAlignment.Center;
+            hdr.Children.Add(hHint);
+            outer.Children.Add(hdr);
+
+            var grid = new System.Windows.Controls.Primitives.UniformGrid { Columns = 4, Margin = new Thickness(0, 7, 0, 0) };
             Tuple<string, string>[] showcase =
             {
                 Tuple.Create("ARROW", "normal.cur"),
@@ -1533,24 +1596,109 @@ namespace PKGlitchX
                 Tuple.Create("ZOOM-", "zoom-out.cur"),
                 Tuple.Create("RESIZE", "resize_nwse.cur"),
             };
-            foreach (var item in showcase)
+
+            for (int i = 0; i < showcase.Length; i++)
             {
+                var item = showcase[i];
+                int idx = i;
+                var tileScale = new ScaleTransform(1.0, 1.0);
                 var tile = new Border
                 {
-                    BorderBrush = B(C(110, 232, 66, 70)),
+                    BorderBrush = B(C(125, 232, 66, 70)),
                     BorderThickness = new Thickness(1),
                     Background = MakeCardGradientBrush(false),
-                    Margin = new Thickness(0, 0, 6, 6),
-                    Padding = new Thickness(4, 6, 4, 5)
+                    Margin = new Thickness(0, 0, (i % 4 == 3) ? 0 : 6, 6),
+                    Height = 82,
+                    RenderTransformOrigin = new Point(0.5, 0.5),
+                    RenderTransform = tileScale,
+                    Cursor = TryLoadHoverCursor(_cfg.theme, item.Item2),
+                    Tag = "clickable"
                 };
-                var st = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
-                var img = new Image { Width = 28, Height = 28, Source = GetPreview(_cfg.theme, item.Item2), Stretch = Stretch.Uniform };
+
+                var tileGrid = new Grid();
+                tileGrid.Children.Add(new Rectangle { Fill = MakeHatchBrush(C(18, 255, 95, 88), 7.0), IsHitTestVisible = false });
+
+                var cornerDot = new Rectangle
+                {
+                    Width = 4,
+                    Height = 4,
+                    Fill = B(C(140, 232, 66, 70)),
+                    HorizontalAlignment = HorizontalAlignment.Right,
+                    VerticalAlignment = VerticalAlignment.Top,
+                    Margin = new Thickness(0, 4, 4, 0)
+                };
+                tileGrid.Children.Add(cornerDot);
+
+                var st = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+                var imgTx = new TranslateTransform(0, 0);
+                var img = new Image
+                {
+                    Width = 30,
+                    Height = 30,
+                    Source = GetPreview(_cfg.theme, item.Item2),
+                    Stretch = Stretch.Uniform,
+                    RenderTransform = imgTx
+                };
                 RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.NearestNeighbor);
+                if (item.Item2 == "busy.ani") _cursorsBusyImg = img;
+                else if (item.Item2 == "working.ani") _cursorsWorkImg = img;
                 st.Children.Add(img);
+
                 var lbl = MakeText(item.Item1, 9.5, FontWeights.Bold, ColLightCoral, _fontMono, HorizontalAlignment.Center);
                 lbl.Margin = new Thickness(0, 4, 0, 0);
                 st.Children.Add(lbl);
-                tile.Child = st;
+
+                var subFile = MakeText(item.Item2.Replace(".cur", "").Replace(".ani", ""), 8, FontWeights.Normal, ColFaint, _fontMono, HorizontalAlignment.Center);
+                st.Children.Add(subFile);
+
+                tileGrid.Children.Add(st);
+                tile.Child = tileGrid;
+
+                tile.MouseEnter += (s, e) =>
+                {
+                    tile.BorderBrush = B(ColCyan);
+                    tile.Background = MakeCardGradientBrush(true);
+                    cornerDot.Fill = B(ColCyan);
+                    lbl.Foreground = B(ColCyan);
+                    tile.Effect = new DropShadowEffect { Color = ColCyan, BlurRadius = 10, ShadowDepth = 0, Opacity = 0.45 };
+                    var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+                    tileScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1.04, TimeSpan.FromMilliseconds(130)) { EasingFunction = ease });
+                    tileScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1.04, TimeSpan.FromMilliseconds(130)) { EasingFunction = ease });
+                    imgTx.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-3, TimeSpan.FromMilliseconds(130)) { EasingFunction = ease });
+                    if (_statusText != null) _statusText.Text = "LIVE_HOVER // " + item.Item2.ToUpperInvariant();
+                };
+                tile.MouseLeave += (s, e) =>
+                {
+                    tile.BorderBrush = B(C(125, 232, 66, 70));
+                    tile.Background = MakeCardGradientBrush(false);
+                    cornerDot.Fill = B(C(140, 232, 66, 70));
+                    lbl.Foreground = B(ColLightCoral);
+                    tile.Effect = null;
+                    var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+                    tileScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(150)) { EasingFunction = ease });
+                    tileScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(150)) { EasingFunction = ease });
+                    imgTx.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(150)) { EasingFunction = ease });
+                };
+                tile.MouseLeftButtonUp += (s, e) =>
+                {
+                    var bounce = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromMilliseconds(180) };
+                    bounce.KeyFrames.Add(new EasingDoubleKeyFrame(0.94, KeyTime.FromPercent(0.0)));
+                    bounce.KeyFrames.Add(new EasingDoubleKeyFrame(1.06, KeyTime.FromPercent(0.5)));
+                    bounce.KeyFrames.Add(new EasingDoubleKeyFrame(1.04, KeyTime.FromPercent(1.0)));
+                    tileScale.BeginAnimation(ScaleTransform.ScaleXProperty, bounce);
+                    tileScale.BeginAnimation(ScaleTransform.ScaleYProperty, bounce);
+                    if (_statusText != null) _statusText.Text = "INSPECT // " + item.Item2.ToUpperInvariant();
+                };
+
+                // Staggered entrance fade-in
+                tile.Opacity = 0.0;
+                var fade = new DoubleAnimation(0.0, 1.0, TimeSpan.FromMilliseconds(200))
+                {
+                    BeginTime = TimeSpan.FromMilliseconds(idx * 18),
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                };
+                tile.BeginAnimation(UIElement.OpacityProperty, fade);
+
                 grid.Children.Add(tile);
             }
             outer.Children.Add(grid);
