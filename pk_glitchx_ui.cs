@@ -704,6 +704,13 @@ namespace PKGlitchX
         private TextBlock _ctaDesc;
         private Image _ctaImg;
         private TextBlock _statusText;
+        private Canvas _headPanel;
+        private Rectangle _headRule;
+        private Grid _spineHost;
+        private Grid _panelRoot;
+        private StackPanel _bootScanWrap;
+        private TranslateTransform _bootScanTx;
+        private System.Windows.Shapes.Path _bootRimTrace;
         private Border _navSlider;
         private TranslateTransform _navSliderTx;
         private TranslateTransform _themeSelectorTx;
@@ -761,6 +768,7 @@ namespace PKGlitchX
             BuildRootVisual();
 
             SourceInitialized += OnSourceInitialized;
+            Loaded += (s, e) => PlayBootSequence();
             Closed += OnWindowClosed;
             PreviewKeyDown += OnWindowKeyDown;
 
@@ -977,47 +985,47 @@ namespace PKGlitchX
             var root = new Canvas { Width = WinW, Height = WinH, Background = Brushes.Transparent };
 
             // 1. OUTER FLOATING TRANSPARENT HEADER (drag handle)
-            var headPanel = new Canvas { Width = WinW - 24, Height = 96, Background = Brushes.Transparent, Cursor = Cursors.SizeAll };
-            headPanel.MouseLeftButtonDown += OnDragAreaDown;
+            _headPanel = new Canvas { Width = WinW - 24, Height = 96, Background = Brushes.Transparent, Cursor = Cursors.SizeAll };
+            _headPanel.MouseLeftButtonDown += OnDragAreaDown;
 
             var lblVer = MakeText("1.4.0V", 11, FontWeights.Bold, ColHeadInk, _fontMono);
             Canvas.SetLeft(lblVer, 0);
             Canvas.SetTop(lblVer, 6);
-            headPanel.Children.Add(lblVer);
+            _headPanel.Children.Add(lblVer);
 
             var lblBig = MakeText("PK GLITCHX", 38, FontWeights.Bold, ColCapriInk, _fontMain);
             Canvas.SetLeft(lblBig, -2);
             Canvas.SetTop(lblBig, 17);
-            headPanel.Children.Add(lblBig);
+            _headPanel.Children.Add(lblBig);
 
-            var ruleRect = new Rectangle { Width = 382, Height = 2, Fill = B(ColEdge) };
-            Canvas.SetLeft(ruleRect, 0);
-            Canvas.SetTop(ruleRect, 63);
-            headPanel.Children.Add(ruleRect);
+            _headRule = new Rectangle { Width = 382, Height = 2, Fill = B(ColEdge) };
+            Canvas.SetLeft(_headRule, 0);
+            Canvas.SetTop(_headRule, 63);
+            _headPanel.Children.Add(_headRule);
 
             var tagRect = new Rectangle { Width = 44, Height = 13, Fill = B(ColEdge) };
             Canvas.SetLeft(tagRect, 0);
             Canvas.SetTop(tagRect, 73);
-            headPanel.Children.Add(tagRect);
+            _headPanel.Children.Add(tagRect);
 
             var lblSub = MakeText("MAINFRAME // CURSOR ENGINE", 12, FontWeights.Bold, ColHeadInk, _fontMain);
             Canvas.SetLeft(lblSub, 52);
             Canvas.SetTop(lblSub, 71);
-            headPanel.Children.Add(lblSub);
+            _headPanel.Children.Add(lblSub);
 
-            Canvas.SetLeft(headPanel, SpineX);
-            Canvas.SetTop(headPanel, 4);
-            root.Children.Add(headPanel);
+            Canvas.SetLeft(_headPanel, SpineX);
+            Canvas.SetTop(_headPanel, 4);
+            root.Children.Add(_headPanel);
 
             // 2. LEFT RED SPINE (draggable)
-            var spineHost = new Grid { Width = SpineW, Height = PanelH, Clip = BuildSpineGeometry(SpineW, PanelH), Cursor = Cursors.SizeAll };
-            spineHost.MouseLeftButtonDown += OnDragAreaDown;
-            spineHost.Children.Add(new System.Windows.Shapes.Path
+            _spineHost = new Grid { Width = SpineW, Height = PanelH, Clip = BuildSpineGeometry(SpineW, PanelH), Cursor = Cursors.SizeAll };
+            _spineHost.MouseLeftButtonDown += OnDragAreaDown;
+            _spineHost.Children.Add(new System.Windows.Shapes.Path
             {
                 Data = BuildSpineGeometry(SpineW, PanelH),
                 Fill = B(ColSpine)
             });
-            spineHost.Children.Add(new Rectangle
+            _spineHost.Children.Add(new Rectangle
             {
                 Width = SpineW,
                 Height = PanelH,
@@ -1032,22 +1040,23 @@ namespace PKGlitchX
                 HorizontalAlignment = HorizontalAlignment.Center,
                 Margin = new Thickness(0, 250, 0, 0)
             };
-            spineHost.Children.Add(midTick);
+            _spineHost.Children.Add(midTick);
 
             var rotVer = MakeText("1.4.0V", 13, FontWeights.Bold, C(42, 16, 21), _fontMain);
             rotVer.LayoutTransform = new RotateTransform(-90);
             rotVer.VerticalAlignment = VerticalAlignment.Bottom;
             rotVer.HorizontalAlignment = HorizontalAlignment.Center;
             rotVer.Margin = new Thickness(0, 0, 0, 14);
-            spineHost.Children.Add(rotVer);
+            _spineHost.Children.Add(rotVer);
 
-            Canvas.SetLeft(spineHost, SpineX);
-            Canvas.SetTop(spineHost, SpineY);
-            root.Children.Add(spineHost);
+            Canvas.SetLeft(_spineHost, SpineX);
+            Canvas.SetTop(_spineHost, SpineY);
+            root.Children.Add(_spineHost);
 
-            // 3. MAIN PANEL (Backed by GlassBackdrop Acrylic, clipped cleanly to CAPRI polygon)
+            // 3. MAIN PANEL (clipped cleanly to CAPRI polygon)
             var panelClip = BuildPanelGeometry(PanelW, PanelH);
-            var panelRoot = new Grid { Width = PanelW, Height = PanelH, Clip = panelClip };
+            _panelRoot = new Grid { Width = PanelW, Height = PanelH, Clip = panelClip };
+            var panelRoot = _panelRoot;
 
             // Base frosted burgundy tint over Acrylic
             panelRoot.Children.Add(new System.Windows.Shapes.Path { Data = panelClip, Fill = B(ColPanelFrost) });
@@ -1212,7 +1221,7 @@ namespace PKGlitchX
             panelRoot.Children.Add(layout);
             panelRoot.MouseLeftButtonDown += OnPanelBackgroundDown;
 
-            // Sharp chamfered 1.5px red border
+            // Sharp chamfered 1.5px red border + boot scanline & cyan perimeter trace
             panelRoot.Children.Add(new System.Windows.Shapes.Path
             {
                 Data = panelClip,
@@ -1220,6 +1229,39 @@ namespace PKGlitchX
                 StrokeThickness = 1.5,
                 IsHitTestVisible = false
             });
+
+            _bootScanTx = new TranslateTransform(0, -40);
+            _bootScanWrap = new StackPanel
+            {
+                VerticalAlignment = VerticalAlignment.Top,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                IsHitTestVisible = false,
+                Opacity = 0.0,
+                RenderTransform = _bootScanTx
+            };
+            var trailBrush = new LinearGradientBrush(C(0, 94, 240, 246), C(70, 94, 240, 246), new Point(0.5, 0), new Point(0.5, 1));
+            trailBrush.Freeze();
+            _bootScanWrap.Children.Add(new Rectangle { Height = 26, Fill = trailBrush });
+            _bootScanWrap.Children.Add(new Rectangle
+            {
+                Height = 2,
+                Fill = B(ColCyan),
+                Effect = new DropShadowEffect { Color = ColCyan, BlurRadius = 10, ShadowDepth = 0, Opacity = 0.95 }
+            });
+            panelRoot.Children.Add(_bootScanWrap);
+
+            _bootRimTrace = new System.Windows.Shapes.Path
+            {
+                Data = panelClip,
+                Stroke = B(ColCyan),
+                StrokeThickness = 2.0,
+                StrokeDashArray = new DoubleCollection { 40, 240 },
+                StrokeDashOffset = 0,
+                Opacity = 0.0,
+                IsHitTestVisible = false,
+                Effect = new DropShadowEffect { Color = ColCyan, BlurRadius = 10, ShadowDepth = 0, Opacity = 0.85 }
+            };
+            panelRoot.Children.Add(_bootRimTrace);
 
             Canvas.SetLeft(panelRoot, PanelX);
             Canvas.SetTop(panelRoot, PanelY);
@@ -2362,6 +2404,115 @@ namespace PKGlitchX
         {
             if (IsInteractiveOrigin(e.OriginalSource as DependencyObject)) return;
             OnDragAreaDown(sender, e);
+        }
+
+        private void PlayBootSequence()
+        {
+            var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+
+            if (_headPanel != null)
+            {
+                var hTx = new TranslateTransform(0, -10);
+                _headPanel.RenderTransform = hTx;
+                _headPanel.Opacity = 0.0;
+                hTx.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-10, 0, TimeSpan.FromMilliseconds(260)) { EasingFunction = ease });
+                _headPanel.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(240)) { EasingFunction = ease });
+            }
+
+            if (_headRule != null)
+            {
+                _headRule.Width = 0;
+                _headRule.BeginAnimation(FrameworkElement.WidthProperty, new DoubleAnimation(0, 382, TimeSpan.FromMilliseconds(320))
+                {
+                    BeginTime = TimeSpan.FromMilliseconds(70),
+                    EasingFunction = ease
+                });
+            }
+
+            if (_spineHost != null)
+            {
+                var sSc = new ScaleTransform(1.0, 0.05);
+                _spineHost.RenderTransformOrigin = new Point(0.5, 0.0);
+                _spineHost.RenderTransform = sSc;
+                _spineHost.Opacity = 0.0;
+                sSc.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.05, 1.0, TimeSpan.FromMilliseconds(280))
+                {
+                    BeginTime = TimeSpan.FromMilliseconds(40),
+                    EasingFunction = ease
+                });
+                _spineHost.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200))
+                {
+                    BeginTime = TimeSpan.FromMilliseconds(40)
+                });
+            }
+
+            if (_panelRoot != null)
+            {
+                var pTg = new TransformGroup();
+                var pSc = new ScaleTransform(1.0, 0.94);
+                var pTx = new TranslateTransform(0, 12);
+                pTg.Children.Add(pSc);
+                pTg.Children.Add(pTx);
+                _panelRoot.RenderTransformOrigin = new Point(0.5, 0.0);
+                _panelRoot.RenderTransform = pTg;
+                _panelRoot.Opacity = 0.0;
+
+                pSc.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.94, 1.0, TimeSpan.FromMilliseconds(260))
+                {
+                    BeginTime = TimeSpan.FromMilliseconds(50),
+                    EasingFunction = ease
+                });
+                pTx.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(12, 0, TimeSpan.FromMilliseconds(260))
+                {
+                    BeginTime = TimeSpan.FromMilliseconds(50),
+                    EasingFunction = ease
+                });
+                _panelRoot.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(230))
+                {
+                    BeginTime = TimeSpan.FromMilliseconds(50),
+                    EasingFunction = ease
+                });
+            }
+
+            if (_bootScanWrap != null && _bootScanTx != null)
+            {
+                var sweepEase = new CubicEase { EasingMode = EasingMode.EaseInOut };
+                _bootScanWrap.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimationUsingKeyFrames
+                {
+                    BeginTime = TimeSpan.FromMilliseconds(110),
+                    KeyFrames =
+                    {
+                        new LinearDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(0))),
+                        new LinearDoubleKeyFrame(0.95, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(80))),
+                        new LinearDoubleKeyFrame(0.90, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(360))),
+                        new LinearDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(460))),
+                    }
+                });
+                _bootScanTx.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-35, PanelH + 10, TimeSpan.FromMilliseconds(460))
+                {
+                    BeginTime = TimeSpan.FromMilliseconds(110),
+                    EasingFunction = sweepEase
+                });
+            }
+
+            if (_bootRimTrace != null)
+            {
+                _bootRimTrace.BeginAnimation(Shape.StrokeDashOffsetProperty, new DoubleAnimation(0, -280, TimeSpan.FromMilliseconds(540))
+                {
+                    BeginTime = TimeSpan.FromMilliseconds(90),
+                    EasingFunction = ease
+                });
+                _bootRimTrace.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimationUsingKeyFrames
+                {
+                    BeginTime = TimeSpan.FromMilliseconds(90),
+                    KeyFrames =
+                    {
+                        new LinearDoubleKeyFrame(0.95, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(30))),
+                        new LinearDoubleKeyFrame(0.85, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(400))),
+                        new LinearDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(540))),
+                    }
+                });
+            }
         }
 
         private void OnDragAreaDown(object sender, MouseButtonEventArgs e)
