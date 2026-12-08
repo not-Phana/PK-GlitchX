@@ -688,6 +688,21 @@ namespace PKGlitchX
         private IntPtr _hwnd = IntPtr.Zero;
         private AppSettings _cfg;
         private int _tabIdx = 0;
+        private string _lastTheme;
+
+        // Mutable live theme brushes for smooth HUD color morphing across all 4 cursor packs
+        private readonly SolidColorBrush _dynFrost = new SolidColorBrush(ColPanelFrost);
+        private readonly SolidColorBrush _dynEdge = new SolidColorBrush(ColEdge);
+        private readonly SolidColorBrush _dynSpine = new SolidColorBrush(ColSpine);
+        private readonly SolidColorBrush _dynHead = new SolidColorBrush(ColHeadInk);
+        private readonly SolidColorBrush _dynTitle = new SolidColorBrush(ColTitleInk);
+        private readonly SolidColorBrush _dynCyan = new SolidColorBrush(ColCyan);
+        private readonly DropShadowEffect _navSliderGlow = new DropShadowEffect { Color = ColCyan, BlurRadius = 9, ShadowDepth = 0, Opacity = 0.9 };
+        private readonly DropShadowEffect _scanBeamGlow = new DropShadowEffect { Color = ColCyan, BlurRadius = 10, ShadowDepth = 0, Opacity = 0.95 };
+        private readonly DropShadowEffect _rimGlow = new DropShadowEffect { Color = ColCyan, BlurRadius = 10, ShadowDepth = 0, Opacity = 0.85 };
+        private readonly DropShadowEffect _applyGlow = new DropShadowEffect { Color = ColCyan, BlurRadius = 10, ShadowDepth = 0, Opacity = 0.45 };
+        private readonly DropShadowEffect _heroBarGlow = new DropShadowEffect { Color = ColCyan, BlurRadius = 6, ShadowDepth = 0, Opacity = 0.7 };
+        private readonly DropShadowEffect _themeSelGlow = new DropShadowEffect { Color = ColCyan, BlurRadius = 10, ShadowDepth = 0, Opacity = 0.55 };
 
         // Dynamic UI references
         private TextBlock _panelTitle;
@@ -989,26 +1004,29 @@ namespace PKGlitchX
             _headPanel.MouseLeftButtonDown += OnDragAreaDown;
 
             var lblVer = MakeText("1.4.0V", 11, FontWeights.Bold, ColHeadInk, _fontMono);
+            lblVer.Foreground = _dynHead;
             Canvas.SetLeft(lblVer, 0);
             Canvas.SetTop(lblVer, 6);
             _headPanel.Children.Add(lblVer);
 
             var lblBig = MakeText("PK GLITCHX", 38, FontWeights.Bold, ColCapriInk, _fontMain);
+            lblBig.Foreground = _dynHead;
             Canvas.SetLeft(lblBig, -2);
             Canvas.SetTop(lblBig, 17);
             _headPanel.Children.Add(lblBig);
 
-            _headRule = new Rectangle { Width = 382, Height = 2, Fill = B(ColEdge) };
+            _headRule = new Rectangle { Width = 382, Height = 2, Fill = _dynEdge };
             Canvas.SetLeft(_headRule, 0);
             Canvas.SetTop(_headRule, 63);
             _headPanel.Children.Add(_headRule);
 
-            var tagRect = new Rectangle { Width = 44, Height = 13, Fill = B(ColEdge) };
+            var tagRect = new Rectangle { Width = 44, Height = 13, Fill = _dynEdge };
             Canvas.SetLeft(tagRect, 0);
             Canvas.SetTop(tagRect, 73);
             _headPanel.Children.Add(tagRect);
 
             var lblSub = MakeText("MAINFRAME // CURSOR ENGINE", 12, FontWeights.Bold, ColHeadInk, _fontMain);
+            lblSub.Foreground = _dynHead;
             Canvas.SetLeft(lblSub, 52);
             Canvas.SetTop(lblSub, 71);
             _headPanel.Children.Add(lblSub);
@@ -1023,7 +1041,7 @@ namespace PKGlitchX
             _spineHost.Children.Add(new System.Windows.Shapes.Path
             {
                 Data = BuildSpineGeometry(SpineW, PanelH),
-                Fill = B(ColSpine)
+                Fill = _dynSpine
             });
             _spineHost.Children.Add(new Rectangle
             {
@@ -1058,8 +1076,8 @@ namespace PKGlitchX
             _panelRoot = new Grid { Width = PanelW, Height = PanelH, Clip = panelClip };
             var panelRoot = _panelRoot;
 
-            // Base frosted burgundy tint over Acrylic
-            panelRoot.Children.Add(new System.Windows.Shapes.Path { Data = panelClip, Fill = B(ColPanelFrost) });
+            // Base frosted tint over Acrylic (morphs per cursor theme)
+            panelRoot.Children.Add(new System.Windows.Shapes.Path { Data = panelClip, Fill = _dynFrost });
 
             // Top ambient radial/linear glow
             var topGlow = new LinearGradientBrush(C(60, 110, 22, 34), C(0, 110, 22, 34), new Point(0.5, 0), new Point(0.5, 1));
@@ -1077,6 +1095,7 @@ namespace PKGlitchX
             var topBar = new Grid { Height = 36, Background = Brushes.Transparent, Cursor = Cursors.SizeAll };
             topBar.MouseLeftButtonDown += OnDragAreaDown;
             _panelTitle = MakeText("HOME", 22, FontWeights.Bold, ColTitleInk, _fontMain);
+            _panelTitle.Foreground = _dynTitle;
             _panelTitle.VerticalAlignment = VerticalAlignment.Center;
             topBar.Children.Add(_panelTitle);
 
@@ -1198,9 +1217,9 @@ namespace PKGlitchX
             {
                 Height = 2.5,
                 Width = 52,
-                Background = B(ColCyan),
+                Background = _dynCyan,
                 RenderTransform = _navSliderTx,
-                Effect = new DropShadowEffect { Color = ColCyan, BlurRadius = 9, ShadowDepth = 0, Opacity = 0.9 }
+                Effect = _navSliderGlow
             };
             navOverlay.Children.Add(_navSlider);
             navGrid.Children.Add(navOverlay);
@@ -1228,11 +1247,11 @@ namespace PKGlitchX
             panelRoot.Children.Add(layout);
             panelRoot.MouseLeftButtonDown += OnPanelBackgroundDown;
 
-            // Sharp chamfered 1.5px red border + boot scanline & cyan perimeter trace
+            // Sharp chamfered 1.5px border + boot scanline & perimeter trace
             panelRoot.Children.Add(new System.Windows.Shapes.Path
             {
                 Data = panelClip,
-                Stroke = B(ColEdge),
+                Stroke = _dynEdge,
                 StrokeThickness = 1.5,
                 IsHitTestVisible = false
             });
@@ -1252,21 +1271,21 @@ namespace PKGlitchX
             _bootScanWrap.Children.Add(new Rectangle
             {
                 Height = 2,
-                Fill = B(ColCyan),
-                Effect = new DropShadowEffect { Color = ColCyan, BlurRadius = 10, ShadowDepth = 0, Opacity = 0.95 }
+                Fill = _dynCyan,
+                Effect = _scanBeamGlow
             });
             panelRoot.Children.Add(_bootScanWrap);
 
             _bootRimTrace = new System.Windows.Shapes.Path
             {
                 Data = panelClip,
-                Stroke = B(ColCyan),
+                Stroke = _dynCyan,
                 StrokeThickness = 2.0,
                 StrokeDashArray = new DoubleCollection { 40, 240 },
                 StrokeDashOffset = 0,
                 Opacity = 0.0,
                 IsHitTestVisible = false,
-                Effect = new DropShadowEffect { Color = ColCyan, BlurRadius = 10, ShadowDepth = 0, Opacity = 0.85 }
+                Effect = _rimGlow
             };
             panelRoot.Children.Add(_bootRimTrace);
 
@@ -1320,12 +1339,12 @@ namespace PKGlitchX
             var applyBtn = new Button
             {
                 Content = MakeApplyButtonContent(),
-                Background = B(ColCyan),
+                Background = _dynCyan,
                 Foreground = B(ColBase),
                 BorderThickness = new Thickness(0),
                 Padding = new Thickness(12, 7, 12, 7),
                 Cursor = Cursors.Hand,
-                Effect = new DropShadowEffect { Color = ColCyan, BlurRadius = 10, ShadowDepth = 0, Opacity = 0.45 }
+                Effect = _applyGlow
             };
             applyBtn.Click += (s, e) => { PulseElement(applyBtn); DoApply(); };
             AttachCyberHover(applyBtn, 1.04, -1.5);
@@ -1338,6 +1357,7 @@ namespace PKGlitchX
             // Control strip: PK GLITCHX  [HIDE]  [RESTORE]  [QUIT]
             var ctrlBar = new DockPanel { Margin = new Thickness(0, 8, 0, 4) };
             var lblLeft = MakeText("PK GLITCHX", 11.5, FontWeights.Bold, ColEdge, _fontMain);
+            lblLeft.Foreground = _dynEdge;
             lblLeft.VerticalAlignment = VerticalAlignment.Center;
             DockPanel.SetDock(lblLeft, Dock.Left);
             ctrlBar.Children.Add(lblLeft);
@@ -1355,6 +1375,7 @@ namespace PKGlitchX
             DockPanel.SetDock(verL, Dock.Left);
             footRow.Children.Add(verL);
             _statusText = MakeText("APPLIED_CRIMSON", 10, FontWeights.Bold, ColCyan, _fontMono);
+            _statusText.Foreground = _dynCyan;
             _statusText.HorizontalAlignment = HorizontalAlignment.Right;
             footRow.Children.Add(_statusText);
             stack.Children.Add(footRow);
@@ -1452,9 +1473,9 @@ namespace PKGlitchX
             var heroBar = new Rectangle
             {
                 Height = 2,
-                Fill = B(ColCyan),
+                Fill = _dynCyan,
                 Margin = new Thickness(0, 5, 0, 7),
-                Effect = new DropShadowEffect { Color = ColCyan, BlurRadius = 6, ShadowDepth = 0, Opacity = 0.7 }
+                Effect = _heroBarGlow
             };
             heroBar.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0.55, 1.0, TimeSpan.FromMilliseconds(1100))
             {
@@ -1569,11 +1590,11 @@ namespace PKGlitchX
             {
                 Width = 97.5,
                 Height = 92,
-                BorderBrush = B(ColCyan),
+                BorderBrush = _dynCyan,
                 BorderThickness = new Thickness(1.6),
                 Background = B(C(14, 94, 240, 246)),
                 RenderTransform = _themeSelectorTx,
-                Effect = new DropShadowEffect { Color = ColCyan, BlurRadius = 10, ShadowDepth = 0, Opacity = 0.55 }
+                Effect = _themeSelGlow
             });
             cardsHost.Children.Add(themeSelOverlay);
             sp.Children.Add(cardsHost);
@@ -2322,6 +2343,9 @@ namespace PKGlitchX
             bool isInferno = _cfg.theme == "inferno";
             bool isSky = _cfg.theme == "sky";
             bool isCrimson = !isBlue && !isInferno && !isSky;
+            bool themeChanged = _lastTheme != null && _lastTheme != _cfg.theme;
+            ApplyLiveThemeColors(_cfg.theme, themeChanged);
+            _lastTheme = _cfg.theme;
             if (_heroImg != null)
             {
                 _heroImg.Source = GetPreview(_cfg.theme, "normal.cur");
@@ -2363,6 +2387,77 @@ namespace PKGlitchX
 
             if (statusMsg != null && _statusText != null)
                 _statusText.Text = statusMsg;
+        }
+
+        private static void AnimateBrush(SolidColorBrush br, Color target, bool animate)
+        {
+            if (br == null) return;
+            if (!animate)
+            {
+                br.BeginAnimation(SolidColorBrush.ColorProperty, null);
+                br.Color = target;
+                return;
+            }
+            var anim = new ColorAnimation(target, TimeSpan.FromMilliseconds(220))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            };
+            br.BeginAnimation(SolidColorBrush.ColorProperty, anim);
+        }
+
+        private void ApplyLiveThemeColors(string theme, bool animate)
+        {
+            Color frost, edge, spine, head, title, cyan;
+            if (theme == "blue")
+            {
+                frost = C(212, 10, 20, 42);
+                edge = C(0, 149, 255);
+                spine = C(27, 136, 255);
+                head = C(56, 178, 255);
+                title = C(110, 202, 255);
+                cyan = C(88, 248, 255);
+            }
+            else if (theme == "inferno")
+            {
+                frost = C(212, 34, 14, 6);
+                edge = C(255, 106, 0);
+                spine = C(255, 85, 26);
+                head = C(255, 126, 38);
+                title = C(255, 159, 77);
+                cyan = C(255, 216, 77);
+            }
+            else if (theme == "sky")
+            {
+                frost = C(212, 15, 20, 46);
+                edge = C(93, 120, 255);
+                spine = C(78, 103, 235);
+                head = C(120, 144, 255);
+                title = C(154, 174, 255);
+                cyan = C(255, 225, 125);
+            }
+            else
+            {
+                frost = ColPanelFrost;
+                edge = ColEdge;
+                spine = ColSpine;
+                head = ColHeadInk;
+                title = ColTitleInk;
+                cyan = ColCyan;
+            }
+
+            AnimateBrush(_dynFrost, frost, animate);
+            AnimateBrush(_dynEdge, edge, animate);
+            AnimateBrush(_dynSpine, spine, animate);
+            AnimateBrush(_dynHead, head, animate);
+            AnimateBrush(_dynTitle, title, animate);
+            AnimateBrush(_dynCyan, cyan, animate);
+
+            _navSliderGlow.Color = cyan;
+            _scanBeamGlow.Color = cyan;
+            _rimGlow.Color = cyan;
+            _applyGlow.Color = cyan;
+            _heroBarGlow.Color = cyan;
+            _themeSelGlow.Color = cyan;
         }
 
         private void DoApply()

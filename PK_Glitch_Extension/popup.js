@@ -104,7 +104,7 @@
     const max = 2.0;
     const pct = ((val - min) / (max - min)) * 100;
     const { c1, c2 } = THEME_META[normalizeTheme(theme)];
-    speedSlider.style.background = `linear-gradient(90deg, #e84246 0%, #5ef0f6 ${pct}%, #1c0c11 ${pct}%)`;
+    speedSlider.style.background = `linear-gradient(90deg, ${c1} 0%, ${c2} ${pct}%, var(--well) ${pct}%)`;
     chips.forEach((c) => {
       c.classList.toggle("active", Math.abs(Number(c.dataset.speed) - val) < 0.05);
     });
