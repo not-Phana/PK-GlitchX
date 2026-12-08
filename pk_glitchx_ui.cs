@@ -290,6 +290,7 @@ namespace PKGlitchX
         public static readonly string PackCrimson = IOPath.Combine(AppDir, "PK_Glitch_Cursors");
         public static readonly string PackBlue = IOPath.Combine(AppDir, "PK_Glitch_Cursors_Blue");
         public static readonly string PackInferno = IOPath.Combine(AppDir, "PK_Glitch_Cursors_Inferno");
+        public static readonly string PackSky = IOPath.Combine(AppDir, "PK_Glitch_Cursors_Sky");
         public static readonly string ExtIconsDir = IOPath.Combine(AppDir, "PK_Glitch_Extension", "icons");
         public static readonly string ActiveDir = IOPath.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -498,10 +499,11 @@ namespace PKGlitchX
             }
         }
 
-        private static string GetPackDir(string themeKey)
+        public static string GetPackDir(string themeKey)
         {
             if (themeKey == "blue") return PackBlue;
             if (themeKey == "inferno") return PackInferno;
+            if (themeKey == "sky") return PackSky;
             return PackCrimson;
         }
 
@@ -673,14 +675,14 @@ namespace PKGlitchX
 
         // Geometry constants matching MainframeGlass (compact 636px tall so zero dead void)
         private const double WinW = 508;
-        private const double WinH = 640;
+        private const double WinH = 658;
         private const double SpineX = 12;
         private const double SpineY = 104;
         private const double SpineW = 28;
         private const double PanelX = 46;
         private const double PanelY = 104;
         private const double PanelW = 450;
-        private const double PanelH = 524;
+        private const double PanelH = 542;
 
         private IntPtr _hwnd = IntPtr.Zero;
         private AppSettings _cfg;
@@ -705,9 +707,9 @@ namespace PKGlitchX
         private StackPanel[] _tabButtons = new StackPanel[4];
 
         // Module card elements on Home view
-        private Border _cardCrimson, _cardBlue, _cardInferno, _cardAnim, _cardSpeed;
-        private Border _pillCrimson, _pillBlue, _pillInferno, _pillAnim, _pillSpeed;
-        private TextBlock _pillCrimsonTxt, _pillBlueTxt, _pillInfernoTxt, _pillAnimTxt, _pillSpeedTxt;
+        private Border _cardCrimson, _cardBlue, _cardInferno, _cardSky, _cardAnim, _cardSpeed;
+        private Border _pillCrimson, _pillBlue, _pillInferno, _pillSky, _pillAnim, _pillSpeed;
+        private TextBlock _pillCrimsonTxt, _pillBlueTxt, _pillInfernoTxt, _pillSkyTxt, _pillAnimTxt, _pillSpeedTxt;
         private TextBlock _speedCardVal;
         private Image _animCardImg;
 
@@ -715,6 +717,7 @@ namespace PKGlitchX
         private List<BitmapSource> _waitFramesCrimson = new List<BitmapSource>();
         private List<BitmapSource> _waitFramesBlue = new List<BitmapSource>();
         private List<BitmapSource> _waitFramesInferno = new List<BitmapSource>();
+        private List<BitmapSource> _waitFramesSky = new List<BitmapSource>();
         private int _waitIdx = 0;
         private DispatcherTimer _animTimer;
 
@@ -770,6 +773,7 @@ namespace PKGlitchX
             _waitFramesCrimson = CursorBackend.LoadAniPreviewFrames("crimson", "busy.ani", out ms);
             _waitFramesBlue = CursorBackend.LoadAniPreviewFrames("blue", "busy.ani", out ms);
             _waitFramesInferno = CursorBackend.LoadAniPreviewFrames("inferno", "busy.ani", out ms);
+            _waitFramesSky = CursorBackend.LoadAniPreviewFrames("sky", "busy.ani", out ms);
         }
 
         private BitmapSource GetPreview(string theme, string fname)
@@ -801,6 +805,7 @@ namespace PKGlitchX
         {
             if (_cfg.theme == "blue") return _waitFramesBlue;
             if (_cfg.theme == "inferno") return _waitFramesInferno;
+            if (_cfg.theme == "sky") return _waitFramesSky;
             return _waitFramesCrimson;
         }
 
@@ -1189,8 +1194,8 @@ namespace PKGlitchX
             ctaGrid.Children.Add(icoBox);
 
             var mid = new StackPanel { Margin = new Thickness(8, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
-            _ctaTitle = MakeText("CRIMSON PACK", 12, FontWeights.Bold, ColWhite, _fontMain);
-            _ctaDesc = MakeText("Apply #FF5F58 glitch cursors across Windows 11.", 10.5, FontWeights.Normal, ColDim, _fontMain);
+            _ctaTitle = MakeText("CRIMSON PACK", 11.5, FontWeights.Bold, ColWhite, _fontMain);
+            _ctaDesc = MakeText("Apply #FF5F58 glitch cursors across Windows 11.", 9.5, FontWeights.Normal, ColDim, _fontMain);
             mid.Children.Add(_ctaTitle);
             mid.Children.Add(_ctaDesc);
             Grid.SetColumn(mid, 1);
@@ -1354,7 +1359,7 @@ namespace PKGlitchX
 
             _quickSwapBtn = new Button
             {
-                Content = "CRIMSON / BLUE / INFERNO  \u25B6",
+                Content = "CYCLE ALL 4 THEMES  \u25B6",
                 FontFamily = _fontMain,
                 FontSize = 11.5,
                 FontWeight = FontWeights.Bold,
@@ -1370,6 +1375,7 @@ namespace PKGlitchX
             {
                 if (_cfg.theme == "crimson") _cfg.theme = "blue";
                 else if (_cfg.theme == "blue") _cfg.theme = "inferno";
+                else if (_cfg.theme == "inferno") _cfg.theme = "sky";
                 else _cfg.theme = "crimson";
                 RefreshUiState("THEME_READY");
             };
@@ -1380,53 +1386,64 @@ namespace PKGlitchX
             heroCard.Child = heroGrid;
             sp.Children.Add(heroCard);
 
-            // MODULES [5] Header Row
-            var modHead = new DockPanel { Margin = new Thickness(0, 12, 0, 6) };
+            // THEMES [4] Header Row
+            var modHead = new DockPanel { Margin = new Thickness(0, 8, 0, 5) };
             var mhLeft = new StackPanel { Orientation = Orientation.Horizontal };
-            mhLeft.Children.Add(MakeText("MODULES ", 13, FontWeights.Bold, ColTitleInk, _fontMain));
-            mhLeft.Children.Add(MakeText("[5]", 13, FontWeights.Bold, ColCyan, _fontMono));
+            mhLeft.Children.Add(MakeText("THEMES ", 13, FontWeights.Bold, ColTitleInk, _fontMain));
+            mhLeft.Children.Add(MakeText("[4]", 13, FontWeights.Bold, ColCyan, _fontMono));
             DockPanel.SetDock(mhLeft, Dock.Left);
             modHead.Children.Add(mhLeft);
-            var mhRight = MakeText("CLICK TO CONFIGURE", 10, FontWeights.Normal, ColFaint, _fontMono);
+            var mhRight = MakeText("CLICK TO SELECT PACK", 10, FontWeights.Normal, ColFaint, _fontMono);
             mhRight.HorizontalAlignment = HorizontalAlignment.Right;
             mhRight.VerticalAlignment = VerticalAlignment.Center;
             modHead.Children.Add(mhRight);
             sp.Children.Add(modHead);
 
-            // 5 Module Cards Row
+            // 4 Theme Cards Row
             var cards = new Grid();
-            for (int c = 0; c < 5; c++) cards.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            for (int c = 0; c < 4; c++) cards.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
             _cardCrimson = BuildModuleCard("THEME", "CRIMSON", GetPreview("crimson", "normal.cur"),
-                out _pillCrimson, out _pillCrimsonTxt, (s, e) => { _cfg.theme = "crimson"; RefreshUiState("CRIMSON_SELECTED"); });
+                out _pillCrimson, out _pillCrimsonTxt, (s, e) => { _cfg.theme = "crimson"; RefreshUiState("CRIMSON_SELECTED"); }, 92);
             Grid.SetColumn(_cardCrimson, 0);
-            _cardCrimson.Margin = new Thickness(0, 0, 5, 0);
+            _cardCrimson.Margin = new Thickness(0, 0, 6, 0);
             cards.Children.Add(_cardCrimson);
 
             _cardBlue = BuildModuleCard("THEME", "BLUE", GetPreview("blue", "normal.cur"),
-                out _pillBlue, out _pillBlueTxt, (s, e) => { _cfg.theme = "blue"; RefreshUiState("BLUE_SELECTED"); });
+                out _pillBlue, out _pillBlueTxt, (s, e) => { _cfg.theme = "blue"; RefreshUiState("BLUE_SELECTED"); }, 92);
             Grid.SetColumn(_cardBlue, 1);
-            _cardBlue.Margin = new Thickness(0, 0, 5, 0);
+            _cardBlue.Margin = new Thickness(0, 0, 6, 0);
             cards.Children.Add(_cardBlue);
 
             _cardInferno = BuildModuleCard("THEME", "INFERNO", GetPreview("inferno", "normal.cur"),
-                out _pillInferno, out _pillInfernoTxt, (s, e) => { _cfg.theme = "inferno"; RefreshUiState("INFERNO_SELECTED"); });
+                out _pillInferno, out _pillInfernoTxt, (s, e) => { _cfg.theme = "inferno"; RefreshUiState("INFERNO_SELECTED"); }, 92);
             Grid.SetColumn(_cardInferno, 2);
-            _cardInferno.Margin = new Thickness(0, 0, 5, 0);
+            _cardInferno.Margin = new Thickness(0, 0, 6, 0);
             cards.Children.Add(_cardInferno);
 
-            _cardAnim = BuildModuleCard("LOOP", "ANIM", GetPreview(_cfg.theme, "busy.ani"),
+            _cardSky = BuildModuleCard("THEME", "SKYFALL", GetPreview("sky", "normal.cur"),
+                out _pillSky, out _pillSkyTxt, (s, e) => { _cfg.theme = "sky"; RefreshUiState("SKYFALL_SELECTED"); }, 92);
+            Grid.SetColumn(_cardSky, 3);
+            cards.Children.Add(_cardSky);
+            sp.Children.Add(cards);
+
+            // Compact Motion Controls Bar (Animation Toggle + Speed Cycle)
+            var motionRow = new Grid { Margin = new Thickness(0, 6, 0, 0) };
+            motionRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            motionRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+            _cardAnim = BuildCompactControlCard("LOOP", "ANIM", GetPreview(_cfg.theme, "busy.ani"),
                 out _pillAnim, out _pillAnimTxt, (s, e) =>
                 {
                     _cfg.animations = !_cfg.animations;
                     UpdateAnimTimer();
                     RefreshUiState(_cfg.animations ? "ANIM_ON" : "ANIM_OFF");
                 }, out _animCardImg);
-            Grid.SetColumn(_cardAnim, 3);
-            _cardAnim.Margin = new Thickness(0, 0, 5, 0);
-            cards.Children.Add(_cardAnim);
+            Grid.SetColumn(_cardAnim, 0);
+            _cardAnim.Margin = new Thickness(0, 0, 6, 0);
+            motionRow.Children.Add(_cardAnim);
 
-            _cardSpeed = BuildSpeedCard(out _pillSpeed, out _pillSpeedTxt, out _speedCardVal, (s, e) =>
+            _cardSpeed = BuildCompactSpeedCard(out _pillSpeed, out _pillSpeedTxt, out _speedCardVal, (s, e) =>
             {
                 double[] steps = { 0.5, 1.0, 1.5, 2.0 };
                 int idx = Array.IndexOf(steps, _cfg.speed);
@@ -1434,10 +1451,10 @@ namespace PKGlitchX
                 UpdateAnimTimer();
                 RefreshUiState(string.Format("SPEED_{0:0.0}X", _cfg.speed));
             });
-            Grid.SetColumn(_cardSpeed, 4);
-            cards.Children.Add(_cardSpeed);
+            Grid.SetColumn(_cardSpeed, 1);
+            motionRow.Children.Add(_cardSpeed);
 
-            sp.Children.Add(cards);
+            sp.Children.Add(motionRow);
             return sp;
         }
 
@@ -1589,7 +1606,7 @@ namespace PKGlitchX
 
             var btnFolder = MakeActionTile("OPEN PACK FOLDER", "Explore .cur/.ani source", (s, e) =>
             {
-                string dir = _cfg.theme == "blue" ? CursorBackend.PackBlue : (_cfg.theme == "inferno" ? CursorBackend.PackInferno : CursorBackend.PackCrimson);
+                string dir = CursorBackend.GetPackDir(_cfg.theme);
                 if (Directory.Exists(dir)) Process.Start("explorer.exe", dir);
             });
             btnFolder.Margin = new Thickness(0, 0, 6, 0);
@@ -1633,14 +1650,14 @@ namespace PKGlitchX
         }
 
         private Border BuildModuleCard(string tag, string title, BitmapSource imgSrc,
-            out Border pill, out TextBlock pillTxt, MouseButtonEventHandler onClick)
+            out Border pill, out TextBlock pillTxt, MouseButtonEventHandler onClick, double height = 112)
         {
             Image unused;
-            return BuildModuleCard(tag, title, imgSrc, out pill, out pillTxt, onClick, out unused);
+            return BuildModuleCard(tag, title, imgSrc, out pill, out pillTxt, onClick, out unused, height);
         }
 
         private Border BuildModuleCard(string tag, string title, BitmapSource imgSrc,
-            out Border pill, out TextBlock pillTxt, MouseButtonEventHandler onClick, out Image outImg)
+            out Border pill, out TextBlock pillTxt, MouseButtonEventHandler onClick, out Image outImg, double height = 112)
         {
             var card = new Border
             {
@@ -1649,38 +1666,38 @@ namespace PKGlitchX
                 Background = MakeCardGradientBrush(false),
                 Cursor = Cursors.Hand,
                 Tag = "clickable",
-                Height = 112
+                Height = height
             };
             var rootGrid = new Grid();
             rootGrid.Children.Add(new Rectangle { Fill = MakeHatchBrush(C(20, 255, 95, 88), 7.0), IsHitTestVisible = false });
 
-            var sp = new StackPanel { Margin = new Thickness(7, 6, 7, 7) };
-            sp.Children.Add(MakeText(tag, 9, FontWeights.Bold, ColDim, _fontMono));
+            var sp = new StackPanel { Margin = new Thickness(6, 4, 6, 5) };
+            sp.Children.Add(MakeText(tag, 8.5, FontWeights.Bold, ColDim, _fontMono));
 
             outImg = new Image
             {
-                Width = 34,
-                Height = 34,
+                Width = 28,
+                Height = 28,
                 Source = imgSrc,
                 Stretch = Stretch.Uniform,
                 HorizontalAlignment = HorizontalAlignment.Center,
-                Margin = new Thickness(0, 6, 0, 6)
+                Margin = new Thickness(0, 3, 0, 3)
             };
             RenderOptions.SetBitmapScalingMode(outImg, BitmapScalingMode.NearestNeighbor);
             sp.Children.Add(outImg);
 
-            sp.Children.Add(MakeText(title, 11, FontWeights.Bold, ColWhite, _fontMain, HorizontalAlignment.Center));
+            sp.Children.Add(MakeText(title, 10.5, FontWeights.Bold, ColWhite, _fontMain, HorizontalAlignment.Center));
 
             pill = new Border
             {
                 BorderBrush = B(C(140, 232, 66, 70)),
                 BorderThickness = new Thickness(1),
                 Background = B(ColWell),
-                Padding = new Thickness(6, 2, 6, 2),
-                Margin = new Thickness(0, 4, 0, 0),
+                Padding = new Thickness(6, 1, 6, 1),
+                Margin = new Thickness(0, 3, 0, 0),
                 HorizontalAlignment = HorizontalAlignment.Center
             };
-            pillTxt = MakeText("USE", 9.5, FontWeights.Bold, ColLightCoral, _fontMono, HorizontalAlignment.Center);
+            pillTxt = MakeText("USE", 9, FontWeights.Bold, ColLightCoral, _fontMono, HorizontalAlignment.Center);
             pill.Child = pillTxt;
             sp.Children.Add(pill);
 
@@ -1690,7 +1707,8 @@ namespace PKGlitchX
             return card;
         }
 
-        private Border BuildSpeedCard(out Border pill, out TextBlock pillTxt, out TextBlock speedValTxt, MouseButtonEventHandler onClick)
+        private Border BuildCompactControlCard(string tag, string title, BitmapSource imgSrc,
+            out Border pill, out TextBlock pillTxt, MouseButtonEventHandler onClick, out Image outImg)
         {
             var card = new Border
             {
@@ -1699,35 +1717,83 @@ namespace PKGlitchX
                 Background = MakeCardGradientBrush(false),
                 Cursor = Cursors.Hand,
                 Tag = "clickable",
-                Height = 112
+                Height = 32,
+                Padding = new Thickness(8, 0, 8, 0)
             };
-            var rootGrid = new Grid();
-            rootGrid.Children.Add(new Rectangle { Fill = MakeHatchBrush(C(20, 255, 95, 88), 7.0), IsHitTestVisible = false });
+            var dp = new DockPanel { VerticalAlignment = VerticalAlignment.Center };
+            outImg = new Image
+            {
+                Width = 18,
+                Height = 18,
+                Source = imgSrc,
+                Stretch = Stretch.Uniform,
+                Margin = new Thickness(0, 0, 6, 0)
+            };
+            RenderOptions.SetBitmapScalingMode(outImg, BitmapScalingMode.NearestNeighbor);
+            DockPanel.SetDock(outImg, Dock.Left);
+            dp.Children.Add(outImg);
 
-            var sp = new StackPanel { Margin = new Thickness(7, 6, 7, 7) };
-            sp.Children.Add(MakeText("RATE", 9, FontWeights.Bold, ColDim, _fontMono));
-
-            speedValTxt = MakeText("1.0X", 17, FontWeights.Bold, ColCyan, _fontMono, HorizontalAlignment.Center);
-            speedValTxt.Margin = new Thickness(0, 14, 0, 12);
-            sp.Children.Add(speedValTxt);
-
-            sp.Children.Add(MakeText("SPEED", 11, FontWeights.Bold, ColWhite, _fontMain, HorizontalAlignment.Center));
+            var lbl = MakeText(title, 10.5, FontWeights.Bold, ColWhite, _fontMain);
+            lbl.VerticalAlignment = VerticalAlignment.Center;
+            DockPanel.SetDock(lbl, Dock.Left);
+            dp.Children.Add(lbl);
 
             pill = new Border
             {
                 BorderBrush = B(C(140, 232, 66, 70)),
                 BorderThickness = new Thickness(1),
                 Background = B(ColWell),
-                Padding = new Thickness(6, 2, 6, 2),
-                Margin = new Thickness(0, 4, 0, 0),
-                HorizontalAlignment = HorizontalAlignment.Center
+                Padding = new Thickness(7, 1, 7, 1),
+                HorizontalAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Center
             };
-            pillTxt = MakeText("CYCLE", 9.5, FontWeights.Bold, ColLightCoral, _fontMono, HorizontalAlignment.Center);
+            pillTxt = MakeText("ON", 9, FontWeights.Bold, ColCyan, _fontMono);
             pill.Child = pillTxt;
-            sp.Children.Add(pill);
+            dp.Children.Add(pill);
 
-            rootGrid.Children.Add(sp);
-            card.Child = rootGrid;
+            card.Child = dp;
+            card.MouseLeftButtonUp += onClick;
+            return card;
+        }
+
+        private Border BuildCompactSpeedCard(out Border pill, out TextBlock pillTxt, out TextBlock speedValTxt, MouseButtonEventHandler onClick)
+        {
+            var card = new Border
+            {
+                BorderBrush = B(C(120, 232, 66, 70)),
+                BorderThickness = new Thickness(1),
+                Background = MakeCardGradientBrush(false),
+                Cursor = Cursors.Hand,
+                Tag = "clickable",
+                Height = 32,
+                Padding = new Thickness(8, 0, 8, 0)
+            };
+            var dp = new DockPanel { VerticalAlignment = VerticalAlignment.Center };
+            var lbl = MakeText("SPEED", 10.5, FontWeights.Bold, ColWhite, _fontMain);
+            lbl.VerticalAlignment = VerticalAlignment.Center;
+            DockPanel.SetDock(lbl, Dock.Left);
+            dp.Children.Add(lbl);
+
+            speedValTxt = MakeText("1.0X", 11, FontWeights.Bold, ColCyan, _fontMono);
+            speedValTxt.VerticalAlignment = VerticalAlignment.Center;
+            speedValTxt.Margin = new Thickness(6, 0, 0, 0);
+            DockPanel.SetDock(speedValTxt, Dock.Left);
+            dp.Children.Add(speedValTxt);
+
+            pill = new Border
+            {
+                BorderBrush = B(C(140, 232, 66, 70)),
+                BorderThickness = new Thickness(1),
+                Background = B(ColWell),
+                Padding = new Thickness(7, 1, 7, 1),
+                HorizontalAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            pillTxt = MakeText("1.0X", 9, FontWeights.Bold, ColLightCoral, _fontMono);
+            pill.Child = pillTxt;
+            dp.Children.Add(pill);
+
+            card.Child = dp;
             card.MouseLeftButtonUp += onClick;
             return card;
         }
@@ -1783,14 +1849,15 @@ namespace PKGlitchX
         {
             bool isBlue = _cfg.theme == "blue";
             bool isInferno = _cfg.theme == "inferno";
-            bool isCrimson = !isBlue && !isInferno;
+            bool isSky = _cfg.theme == "sky";
+            bool isCrimson = !isBlue && !isInferno && !isSky;
             if (_heroImg != null)
             {
                 _heroImg.Source = GetPreview(_cfg.theme, "normal.cur");
                 RenderOptions.SetBitmapScalingMode(_heroImg, isCrimson ? BitmapScalingMode.HighQuality : BitmapScalingMode.NearestNeighbor);
             }
             if (_ctaImg != null) _ctaImg.Source = GetPreview(_cfg.theme, "normal.cur");
-            if (_specTheme != null) _specTheme.Text = isBlue ? "CYBER BLUE" : (isInferno ? "INFERNO" : "CRIMSON");
+            if (_specTheme != null) _specTheme.Text = isBlue ? "CYBER BLUE" : (isInferno ? "INFERNO" : (isSky ? "SKYFALL" : "CRIMSON"));
             if (_specMotion != null) _specMotion.Text = _cfg.animations ? string.Format("FULL {0:0.0}X", _cfg.speed) : "STATIC";
             if (_heroBadge != null && _heroBadgeText != null)
             {
@@ -1800,12 +1867,14 @@ namespace PKGlitchX
             }
             if (_ctaTitle != null && _ctaDesc != null)
             {
-                _ctaTitle.Text = isBlue ? "CYBER BLUE PACK" : (isInferno ? "SOLAR INFERNO PACK" : "CRIMSON PACK");
+                _ctaTitle.Text = isBlue ? "CYBER BLUE PACK" : (isInferno ? "SOLAR INFERNO PACK" : (isSky ? "SKYFALL PACK" : "CRIMSON PACK"));
                 _ctaDesc.Text = isBlue
                     ? "Apply #00D8FF glitch cursors across Windows 11."
                     : (isInferno
                         ? "Apply #FF6A00 solar inferno cursors across Windows 11."
-                        : "Apply #FF5F58 glitch cursors across Windows 11.");
+                        : (isSky
+                            ? "Apply #4B74E8 skyfall indigo cursors across Windows 11."
+                            : "Apply #FF5F58 glitch cursors across Windows 11."));
             }
 
             if (_tabIdx == 0)
@@ -1813,6 +1882,7 @@ namespace PKGlitchX
                 StyleModuleCard(_cardCrimson, _pillCrimson, _pillCrimsonTxt, isCrimson, isCrimson ? "ON" : "USE");
                 StyleModuleCard(_cardBlue, _pillBlue, _pillBlueTxt, isBlue, isBlue ? "ON" : "USE");
                 StyleModuleCard(_cardInferno, _pillInferno, _pillInfernoTxt, isInferno, isInferno ? "ON" : "USE");
+                StyleModuleCard(_cardSky, _pillSky, _pillSkyTxt, isSky, isSky ? "ON" : "USE");
                 StyleModuleCard(_cardAnim, _pillAnim, _pillAnimTxt, _cfg.animations, _cfg.animations ? "ON" : "OFF");
                 StyleModuleCard(_cardSpeed, _pillSpeed, _pillSpeedTxt, Math.Abs(_cfg.speed - 1.0) > 0.05, string.Format("{0:0.0}X", _cfg.speed));
                 if (_speedCardVal != null) _speedCardVal.Text = string.Format("{0:0.0}X", _cfg.speed);

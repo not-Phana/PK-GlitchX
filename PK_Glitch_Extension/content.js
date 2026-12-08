@@ -75,7 +75,8 @@
   const THEME_DIRS = {
     crimson: "cursors",
     blue: "cursors_blue",
-    inferno: "cursors_inferno"
+    inferno: "cursors_inferno",
+    sky: "cursors_sky"
   };
 
   function activeMap() {

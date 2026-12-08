@@ -24,10 +24,12 @@ APP_DIR = os.path.dirname(os.path.abspath(__file__))
 PACK_CRIMSON = os.path.join(APP_DIR, "PK_Glitch_Cursors")
 PACK_BLUE = os.path.join(APP_DIR, "PK_Glitch_Cursors_Blue")
 PACK_INFERNO = os.path.join(APP_DIR, "PK_Glitch_Cursors_Inferno")
+PACK_SKY = os.path.join(APP_DIR, "PK_Glitch_Cursors_Sky")
 PACK_DIRS = {
     "crimson": PACK_CRIMSON,
     "blue": PACK_BLUE,
     "inferno": PACK_INFERNO,
+    "sky": PACK_SKY,
 }
 EXT_DIR = os.path.join(APP_DIR, "PK_Glitch_Extension")
 UI_HTML = os.path.join(APP_DIR, "desktop_ui.html")

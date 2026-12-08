@@ -13,7 +13,8 @@
   const THEME_META = {
     crimson: { dir: "cursors", c1: "#ff003c", c2: "#00f0ff" },
     blue: { dir: "cursors_blue", c1: "#008cff", c2: "#58f8ff" },
-    inferno: { dir: "cursors_inferno", c1: "#ff6a00", c2: "#ffd84d" }
+    inferno: { dir: "cursors_inferno", c1: "#ff6a00", c2: "#ffd84d" },
+    sky: { dir: "cursors_sky", c1: "#4b74e8", c2: "#ffc14d" }
   };
 
   const enabledToggle = document.getElementById("enabledToggle");
@@ -24,6 +25,7 @@
   const themeCrimson = document.getElementById("themeCrimson");
   const themeBlue = document.getElementById("themeBlue");
   const themeInferno = document.getElementById("themeInferno");
+  const themeSky = document.getElementById("themeSky");
   const modeAll = document.getElementById("modeAll");
   const modeExtras = document.getElementById("modeExtras");
   const siteBtn = document.getElementById("siteBtn");
@@ -53,6 +55,7 @@
   function currentBodyTheme() {
     if (document.body.classList.contains("theme-blue")) return "blue";
     if (document.body.classList.contains("theme-inferno")) return "inferno";
+    if (document.body.classList.contains("theme-sky")) return "sky";
     return "crimson";
   }
 
@@ -138,9 +141,11 @@
 
     document.body.classList.toggle("theme-blue", theme === "blue");
     document.body.classList.toggle("theme-inferno", theme === "inferno");
+    document.body.classList.toggle("theme-sky", theme === "sky");
     themeCrimson.classList.toggle("active-crimson", theme === "crimson");
     themeBlue.classList.toggle("active-blue", theme === "blue");
     themeInferno.classList.toggle("active-inferno", theme === "inferno");
+    themeSky.classList.toggle("active-sky", theme === "sky");
 
     enabledToggle.checked = enabled;
     animToggle.checked = anims;
@@ -181,7 +186,7 @@
     chrome.storage.local.set({ animations: animToggle.checked }, loadState);
   });
 
-  [themeCrimson, themeBlue, themeInferno].forEach((btn) => {
+  [themeCrimson, themeBlue, themeInferno, themeSky].forEach((btn) => {
     btn.addEventListener("click", () => {
       chrome.storage.local.set({ theme: btn.dataset.theme }, loadState);
     });

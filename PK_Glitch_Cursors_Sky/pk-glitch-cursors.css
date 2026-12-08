@@ -1,0 +1,86 @@
+/* PK GlitchX Skyfall - Drop-in Web/App Cursor Pack CSS */
+
+:root {
+  --cursor-default: url("./normal.cur"), default;
+  --cursor-pointer: url("./link.cur"), pointer;
+  --cursor-text: url("./text.cur"), text;
+  --cursor-wait: url("./busy.ani"), wait;
+  --cursor-progress: url("./working.ani"), progress;
+  --cursor-crosshair: url("./precision.cur"), crosshair;
+  --cursor-not-allowed: url("./unavailable.cur"), not-allowed;
+  --cursor-help: url("./help.cur"), help;
+  --cursor-ns-resize: url("./resize_ns.cur"), ns-resize;
+  --cursor-ew-resize: url("./resize_ew.cur"), ew-resize;
+  --cursor-nwse-resize: url("./resize_nwse.cur"), nwse-resize;
+  --cursor-nesw-resize: url("./resize_nesw.cur"), nesw-resize;
+  --cursor-move: url("./move.cur"), move;
+  --cursor-alias: url("./alias.cur"), alias;
+  --cursor-copy: url("./copy.cur"), copy;
+  --cursor-no-drop: url("./no-drop.cur"), no-drop;
+  --cursor-cell: url("./cell.cur"), cell;
+  --cursor-grab: url("./grab.cur"), grab;
+  --cursor-grabbing: url("./grabbing.cur"), grabbing;
+  --cursor-all-scroll: url("./all-scroll.cur"), all-scroll;
+  --cursor-col-resize: url("./col-resize.cur"), col-resize;
+  --cursor-row-resize: url("./row-resize.cur"), row-resize;
+  --cursor-zoom-in: url("./zoom-in.cur"), zoom-in;
+  --cursor-zoom-out: url("./zoom-out.cur"), zoom-out;
+}
+
+html,
+body {
+  cursor: url("./normal.cur"), default;
+}
+
+a,
+button,
+[role="button"],
+summary,
+select {
+  cursor: url("./link.cur"), pointer;
+}
+
+input[type="text"],
+input[type="search"],
+input[type="email"],
+input[type="password"],
+input[type="url"],
+textarea,
+[contenteditable="true"] {
+  cursor: url("./text.cur"), text;
+}
+
+[disabled],
+.disabled {
+  cursor: url("./unavailable.cur"), not-allowed;
+}
+
+.cursor-default { cursor: url("./normal.cur"), default; }
+.cursor-pointer { cursor: url("./link.cur"), pointer; }
+.cursor-text { cursor: url("./text.cur"), text; }
+.cursor-wait { cursor: url("./busy.ani"), wait; }
+.cursor-progress { cursor: url("./working.ani"), progress; }
+.cursor-crosshair { cursor: url("./precision.cur"), crosshair; }
+.cursor-not-allowed { cursor: url("./unavailable.cur"), not-allowed; }
+.cursor-help { cursor: url("./help.cur"), help; }
+.cursor-handwriting { cursor: url("./handwriting.cur"), crosshair; }
+.cursor-alternate { cursor: url("./alternate.cur"), default; }
+.cursor-location { cursor: url("./location.cur"), pointer; }
+.cursor-person { cursor: url("./person.cur"), pointer; }
+.cursor-ns-resize { cursor: url("./resize_ns.cur"), ns-resize; }
+.cursor-ew-resize { cursor: url("./resize_ew.cur"), ew-resize; }
+.cursor-nwse-resize { cursor: url("./resize_nwse.cur"), nwse-resize; }
+.cursor-nesw-resize { cursor: url("./resize_nesw.cur"), nesw-resize; }
+.cursor-move { cursor: url("./move.cur"), move; }
+.cursor-alias { cursor: url("./alias.cur"), alias; }
+.cursor-copy { cursor: url("./copy.cur"), copy; }
+.cursor-no-drop { cursor: url("./no-drop.cur"), no-drop; }
+.cursor-cell { cursor: url("./cell.cur"), cell; }
+.cursor-grab { cursor: url("./grab.cur"), grab; }
+.cursor-grab:active,
+.cursor-grabbing { cursor: url("./grabbing.cur"), grabbing; }
+.cursor-all-scroll { cursor: url("./all-scroll.cur"), all-scroll; }
+.cursor-col-resize { cursor: url("./col-resize.cur"), col-resize; }
+.cursor-row-resize { cursor: url("./row-resize.cur"), row-resize; }
+.cursor-zoom-in { cursor: url("./zoom-in.cur"), zoom-in; }
+.cursor-zoom-out { cursor: url("./zoom-out.cur"), zoom-out; }

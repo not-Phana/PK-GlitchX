@@ -1,0 +1,52 @@
+[Version]
+signature="$CHICAGO$"
+
+[DefaultInstall]
+CopyFiles = Scheme.Cur
+AddReg    = Scheme.Reg
+
+[DestinationDirs]
+Scheme.Cur = 10,"%CUR_DIR%"
+
+[Scheme.Reg]
+HKCU,"Control Panel\Cursors\Schemes","%SCHEME_NAME%",,"%10%\%CUR_DIR%\%pointer%,%10%\%CUR_DIR%\%help%,%10%\%CUR_DIR%\%work%,%10%\%CUR_DIR%\%busy%,%10%\%CUR_DIR%\%cross%,%10%\%CUR_DIR%\%text%,%10%\%CUR_DIR%\%handwriting%,%10%\%CUR_DIR%\%unavailiable%,%10%\%CUR_DIR%\%vert%,%10%\%CUR_DIR%\%horz%,%10%\%CUR_DIR%\%dgn1%,%10%\%CUR_DIR%\%dgn2%,%10%\%CUR_DIR%\%move%,%10%\%CUR_DIR%\%alternate%,%10%\%CUR_DIR%\%link%,%10%\%CUR_DIR%\%location%,%10%\%CUR_DIR%\%person%"
+
+[Scheme.Cur]
+"normal.cur"
+"help.cur"
+"working.ani"
+"busy.ani"
+"precision.cur"
+"text.cur"
+"handwriting.cur"
+"unavailable.cur"
+"resize_ns.cur"
+"resize_ew.cur"
+"resize_nwse.cur"
+"resize_nesw.cur"
+"move.cur"
+"alternate.cur"
+"link.cur"
+"location.cur"
+"person.cur"
+
+[Strings]
+CUR_DIR       = "Cursors\PK_Glitch_Cursors_Sky"
+SCHEME_NAME   = "PK GlitchX Skyfall"
+pointer       = "normal.cur"
+help          = "help.cur"
+work          = "working.ani"
+busy          = "busy.ani"
+cross         = "precision.cur"
+text          = "text.cur"
+handwriting   = "handwriting.cur"
+unavailiable  = "unavailable.cur"
+vert          = "resize_ns.cur"
+horz          = "resize_ew.cur"
+dgn1          = "resize_nwse.cur"
+dgn2          = "resize_nesw.cur"
+move          = "move.cur"
+alternate     = "alternate.cur"
+link          = "link.cur"
+location      = "location.cur"
+person        = "person.cur"

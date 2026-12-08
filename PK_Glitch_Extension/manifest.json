@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "PK GlitchX",
-  "version": "1.5.0",
-  "description": "Open-source animated and static cyber-glitch custom cursors (Crimson, Cyber Blue & Inferno themes) for Windows 11 and Chromium browsers.",
+  "version": "1.6.0",
+  "description": "Open-source animated and static cyber-glitch custom cursors (Crimson, Cyber Blue, Inferno & Skyfall themes) for Windows 11 and Chromium browsers.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -36,6 +36,8 @@
         "cursors_blue/anim/*.cur",
         "cursors_inferno/*.cur",
         "cursors_inferno/anim/*.cur",
+        "cursors_sky/*.cur",
+        "cursors_sky/anim/*.cur",
         "icons/*.png"
       ],
       "matches": ["<all_urls>"]
