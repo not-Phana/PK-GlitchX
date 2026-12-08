@@ -289,6 +289,7 @@ namespace PKGlitchX
         public static readonly string AppDir = FindAppDir();
         public static readonly string PackCrimson = IOPath.Combine(AppDir, "PK_Glitch_Cursors");
         public static readonly string PackBlue = IOPath.Combine(AppDir, "PK_Glitch_Cursors_Blue");
+        public static readonly string PackInferno = IOPath.Combine(AppDir, "PK_Glitch_Cursors_Inferno");
         public static readonly string ExtIconsDir = IOPath.Combine(AppDir, "PK_Glitch_Extension", "icons");
         public static readonly string ActiveDir = IOPath.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -497,9 +498,16 @@ namespace PKGlitchX
             }
         }
 
+        private static string GetPackDir(string themeKey)
+        {
+            if (themeKey == "blue") return PackBlue;
+            if (themeKey == "inferno") return PackInferno;
+            return PackCrimson;
+        }
+
         public static bool Apply(string themeKey, bool animations, double speed)
         {
-            string srcDir = themeKey == "blue" ? PackBlue : PackCrimson;
+            string srcDir = GetPackDir(themeKey);
             if (!Directory.Exists(srcDir)) throw new DirectoryNotFoundException("Pack folder missing: " + srcDir);
             Directory.CreateDirectory(ActiveDir);
 
@@ -599,7 +607,7 @@ namespace PKGlitchX
 
         public static BitmapSource LoadCursorPreview(string themeKey, string fileName, int size = 32)
         {
-            string dir = themeKey == "blue" ? PackBlue : PackCrimson;
+            string dir = GetPackDir(themeKey);
             string full = IOPath.Combine(dir, fileName);
             if (!File.Exists(full)) return null;
             IntPtr h = Native.LoadImage(IntPtr.Zero, full, Native.IMAGE_CURSOR, size, size, Native.LR_LOADFROMFILE);
@@ -611,7 +619,7 @@ namespace PKGlitchX
         public static List<BitmapSource> LoadAniPreviewFrames(string themeKey, string fileName, out int intervalMs)
         {
             intervalMs = 66;
-            string dir = themeKey == "blue" ? PackBlue : PackCrimson;
+            string dir = GetPackDir(themeKey);
             string full = IOPath.Combine(dir, fileName);
             var list = new List<BitmapSource>();
             if (!File.Exists(full)) return list;
@@ -698,15 +706,16 @@ namespace PKGlitchX
         private StackPanel[] _tabButtons = new StackPanel[4];
 
         // Module card elements on Home view
-        private Border _cardCrimson, _cardBlue, _cardAnim, _cardSpeed;
-        private Border _pillCrimson, _pillBlue, _pillAnim, _pillSpeed;
-        private TextBlock _pillCrimsonTxt, _pillBlueTxt, _pillAnimTxt, _pillSpeedTxt;
+        private Border _cardCrimson, _cardBlue, _cardInferno, _cardAnim, _cardSpeed;
+        private Border _pillCrimson, _pillBlue, _pillInferno, _pillAnim, _pillSpeed;
+        private TextBlock _pillCrimsonTxt, _pillBlueTxt, _pillInfernoTxt, _pillAnimTxt, _pillSpeedTxt;
         private TextBlock _speedCardVal;
         private Image _animCardImg;
 
         // Animated WAIT spinner frames
         private List<BitmapSource> _waitFramesCrimson = new List<BitmapSource>();
         private List<BitmapSource> _waitFramesBlue = new List<BitmapSource>();
+        private List<BitmapSource> _waitFramesInferno = new List<BitmapSource>();
         private int _waitIdx = 0;
         private DispatcherTimer _animTimer;
 
@@ -761,6 +770,7 @@ namespace PKGlitchX
             int ms;
             _waitFramesCrimson = CursorBackend.LoadAniPreviewFrames("crimson", "busy.ani", out ms);
             _waitFramesBlue = CursorBackend.LoadAniPreviewFrames("blue", "busy.ani", out ms);
+            _waitFramesInferno = CursorBackend.LoadAniPreviewFrames("inferno", "busy.ani", out ms);
         }
 
         private BitmapSource GetPreview(string theme, string fname)
@@ -788,10 +798,17 @@ namespace PKGlitchX
             return bs;
         }
 
+        private List<BitmapSource> GetWaitFrames()
+        {
+            if (_cfg.theme == "blue") return _waitFramesBlue;
+            if (_cfg.theme == "inferno") return _waitFramesInferno;
+            return _waitFramesCrimson;
+        }
+
         private void OnAnimTick(object sender, EventArgs e)
         {
             if (!_cfg.animations) return;
-            var frames = _cfg.theme == "blue" ? _waitFramesBlue : _waitFramesCrimson;
+            var frames = GetWaitFrames();
             if (frames.Count == 0 || _animCardImg == null) return;
             _waitIdx = (_waitIdx + 1) % frames.Count;
             _animCardImg.Source = frames[_waitIdx];
@@ -808,7 +825,7 @@ namespace PKGlitchX
             else
             {
                 _animTimer.Stop();
-                var frames = _cfg.theme == "blue" ? _waitFramesBlue : _waitFramesCrimson;
+                var frames = GetWaitFrames();
                 if (_animCardImg != null && frames.Count > 0) _animCardImg.Source = frames[0];
             }
         }
@@ -1338,7 +1355,7 @@ namespace PKGlitchX
 
             _quickSwapBtn = new Button
             {
-                Content = "CRIMSON / BLUE  \u25B6",
+                Content = "CRIMSON / BLUE / INFERNO  \u25B6",
                 FontFamily = _fontMain,
                 FontSize = 11.5,
                 FontWeight = FontWeights.Bold,
@@ -1352,7 +1369,9 @@ namespace PKGlitchX
             };
             _quickSwapBtn.Click += (s, e) =>
             {
-                _cfg.theme = _cfg.theme == "crimson" ? "blue" : "crimson";
+                if (_cfg.theme == "crimson") _cfg.theme = "blue";
+                else if (_cfg.theme == "blue") _cfg.theme = "inferno";
+                else _cfg.theme = "crimson";
                 RefreshUiState("THEME_READY");
             };
             swapBar.Children.Add(_quickSwapBtn);
@@ -1362,11 +1381,11 @@ namespace PKGlitchX
             heroCard.Child = heroGrid;
             sp.Children.Add(heroCard);
 
-            // MODULES [4] Header Row
+            // MODULES [5] Header Row
             var modHead = new DockPanel { Margin = new Thickness(0, 12, 0, 6) };
             var mhLeft = new StackPanel { Orientation = Orientation.Horizontal };
             mhLeft.Children.Add(MakeText("MODULES ", 13, FontWeights.Bold, ColTitleInk, _fontMain));
-            mhLeft.Children.Add(MakeText("[4]", 13, FontWeights.Bold, ColCyan, _fontMono));
+            mhLeft.Children.Add(MakeText("[5]", 13, FontWeights.Bold, ColCyan, _fontMono));
             DockPanel.SetDock(mhLeft, Dock.Left);
             modHead.Children.Add(mhLeft);
             var mhRight = MakeText("CLICK TO CONFIGURE", 10, FontWeights.Normal, ColFaint, _fontMono);
@@ -1375,21 +1394,27 @@ namespace PKGlitchX
             modHead.Children.Add(mhRight);
             sp.Children.Add(modHead);
 
-            // 4 Module Cards Row (CAPRI Double or Nothing Skin Card Style)
+            // 5 Module Cards Row
             var cards = new Grid();
-            for (int c = 0; c < 4; c++) cards.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            for (int c = 0; c < 5; c++) cards.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
             _cardCrimson = BuildModuleCard("THEME", "CRIMSON", GetPreview("crimson", "normal.cur"),
                 out _pillCrimson, out _pillCrimsonTxt, (s, e) => { _cfg.theme = "crimson"; RefreshUiState("CRIMSON_SELECTED"); });
             Grid.SetColumn(_cardCrimson, 0);
-            _cardCrimson.Margin = new Thickness(0, 0, 6, 0);
+            _cardCrimson.Margin = new Thickness(0, 0, 5, 0);
             cards.Children.Add(_cardCrimson);
 
             _cardBlue = BuildModuleCard("THEME", "BLUE", GetPreview("blue", "normal.cur"),
                 out _pillBlue, out _pillBlueTxt, (s, e) => { _cfg.theme = "blue"; RefreshUiState("BLUE_SELECTED"); });
             Grid.SetColumn(_cardBlue, 1);
-            _cardBlue.Margin = new Thickness(0, 0, 6, 0);
+            _cardBlue.Margin = new Thickness(0, 0, 5, 0);
             cards.Children.Add(_cardBlue);
+
+            _cardInferno = BuildModuleCard("THEME", "INFERNO", GetPreview("inferno", "normal.cur"),
+                out _pillInferno, out _pillInfernoTxt, (s, e) => { _cfg.theme = "inferno"; RefreshUiState("INFERNO_SELECTED"); });
+            Grid.SetColumn(_cardInferno, 2);
+            _cardInferno.Margin = new Thickness(0, 0, 5, 0);
+            cards.Children.Add(_cardInferno);
 
             _cardAnim = BuildModuleCard("LOOP", "ANIM", GetPreview(_cfg.theme, "busy.ani"),
                 out _pillAnim, out _pillAnimTxt, (s, e) =>
@@ -1398,8 +1423,8 @@ namespace PKGlitchX
                     UpdateAnimTimer();
                     RefreshUiState(_cfg.animations ? "ANIM_ON" : "ANIM_OFF");
                 }, out _animCardImg);
-            Grid.SetColumn(_cardAnim, 2);
-            _cardAnim.Margin = new Thickness(0, 0, 6, 0);
+            Grid.SetColumn(_cardAnim, 3);
+            _cardAnim.Margin = new Thickness(0, 0, 5, 0);
             cards.Children.Add(_cardAnim);
 
             _cardSpeed = BuildSpeedCard(out _pillSpeed, out _pillSpeedTxt, out _speedCardVal, (s, e) =>
@@ -1410,7 +1435,7 @@ namespace PKGlitchX
                 UpdateAnimTimer();
                 RefreshUiState(string.Format("SPEED_{0:0.0}X", _cfg.speed));
             });
-            Grid.SetColumn(_cardSpeed, 3);
+            Grid.SetColumn(_cardSpeed, 4);
             cards.Children.Add(_cardSpeed);
 
             sp.Children.Add(cards);
@@ -1565,7 +1590,7 @@ namespace PKGlitchX
 
             var btnFolder = MakeActionTile("OPEN PACK FOLDER", "Explore .cur/.ani source", (s, e) =>
             {
-                string dir = _cfg.theme == "blue" ? CursorBackend.PackBlue : CursorBackend.PackCrimson;
+                string dir = _cfg.theme == "blue" ? CursorBackend.PackBlue : (_cfg.theme == "inferno" ? CursorBackend.PackInferno : CursorBackend.PackCrimson);
                 if (Directory.Exists(dir)) Process.Start("explorer.exe", dir);
             });
             btnFolder.Margin = new Thickness(0, 0, 6, 0);
@@ -1758,13 +1783,15 @@ namespace PKGlitchX
         private void RefreshUiState(string statusMsg)
         {
             bool isBlue = _cfg.theme == "blue";
+            bool isInferno = _cfg.theme == "inferno";
+            bool isCrimson = !isBlue && !isInferno;
             if (_heroImg != null)
             {
                 _heroImg.Source = GetPreview(_cfg.theme, "normal.cur");
-                RenderOptions.SetBitmapScalingMode(_heroImg, isBlue ? BitmapScalingMode.NearestNeighbor : BitmapScalingMode.HighQuality);
+                RenderOptions.SetBitmapScalingMode(_heroImg, isCrimson ? BitmapScalingMode.HighQuality : BitmapScalingMode.NearestNeighbor);
             }
             if (_ctaImg != null) _ctaImg.Source = GetPreview(_cfg.theme, "normal.cur");
-            if (_specTheme != null) _specTheme.Text = isBlue ? "CYBER BLUE" : "CRIMSON";
+            if (_specTheme != null) _specTheme.Text = isBlue ? "CYBER BLUE" : (isInferno ? "INFERNO" : "CRIMSON");
             if (_specMotion != null) _specMotion.Text = _cfg.animations ? string.Format("FULL {0:0.0}X", _cfg.speed) : "STATIC";
             if (_heroBadge != null && _heroBadgeText != null)
             {
@@ -1774,16 +1801,19 @@ namespace PKGlitchX
             }
             if (_ctaTitle != null && _ctaDesc != null)
             {
-                _ctaTitle.Text = isBlue ? "CYBER BLUE PACK" : "CRIMSON PACK";
+                _ctaTitle.Text = isBlue ? "CYBER BLUE PACK" : (isInferno ? "SOLAR INFERNO PACK" : "CRIMSON PACK");
                 _ctaDesc.Text = isBlue
                     ? "Apply #00D8FF glitch cursors across Windows 11."
-                    : "Apply #FF5F58 glitch cursors across Windows 11.";
+                    : (isInferno
+                        ? "Apply #FF6A00 solar inferno cursors across Windows 11."
+                        : "Apply #FF5F58 glitch cursors across Windows 11.");
             }
 
             if (_tabIdx == 0)
             {
-                StyleModuleCard(_cardCrimson, _pillCrimson, _pillCrimsonTxt, !isBlue, !isBlue ? "ON" : "USE");
+                StyleModuleCard(_cardCrimson, _pillCrimson, _pillCrimsonTxt, isCrimson, isCrimson ? "ON" : "USE");
                 StyleModuleCard(_cardBlue, _pillBlue, _pillBlueTxt, isBlue, isBlue ? "ON" : "USE");
+                StyleModuleCard(_cardInferno, _pillInferno, _pillInfernoTxt, isInferno, isInferno ? "ON" : "USE");
                 StyleModuleCard(_cardAnim, _pillAnim, _pillAnimTxt, _cfg.animations, _cfg.animations ? "ON" : "OFF");
                 StyleModuleCard(_cardSpeed, _pillSpeed, _pillSpeedTxt, Math.Abs(_cfg.speed - 1.0) > 0.05, string.Format("{0:0.0}X", _cfg.speed));
                 if (_speedCardVal != null) _speedCardVal.Text = string.Format("{0:0.0}X", _cfg.speed);
