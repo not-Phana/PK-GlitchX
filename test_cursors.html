@@ -1028,9 +1028,9 @@
               <span>HOLD CLICK TO GRAB</span>
               <span class="tele-state" id="sbGrabState">IDLE</span>
             </div>
-            <div class="sandbox-box" id="sbWait">
-              <span>HOVER BUSY / PRECISION</span>
-              <span class="tele-state" id="sbWaitState">CROSSHAIR</span>
+            <div class="sandbox-box" id="sbZoom">
+              <span>CLICK TO ZOOM +/-</span>
+              <span class="tele-state" id="sbZoomState">ZOOM-IN</span>
             </div>
           </div>
 
@@ -1157,7 +1157,8 @@
       const textInput = document.getElementById("sbTextInput");
       const sbGrab = document.getElementById("sbGrab");
       const sbGrabState = document.getElementById("sbGrabState");
-      const sbWait = document.getElementById("sbWait");
+      const sbZoom = document.getElementById("sbZoom");
+      const sbZoomState = document.getElementById("sbZoomState");
 
       document.body.style.cursor = `url("./${cfg.dir}/normal.cur"), default`;
       rebootBtn.style.cursor = `url("./${cfg.dir}/link.cur"), pointer`;
@@ -1165,15 +1166,27 @@
       filterButtons.forEach((b) => { b.style.cursor = `url("./${cfg.dir}/link.cur"), pointer`; });
       linkBtn.style.cursor = `url("./${cfg.dir}/link.cur"), pointer`;
       textInput.style.cursor = `url("./${cfg.dir}/text.cur"), text`;
-      sbGrab.style.cursor = `url("./${cfg.dir}/grab.cur"), grab`;
-      sbWait.style.cursor = `url("./${cfg.dir}/precision.cur"), crosshair`;
+      sbGrab.style.setProperty("cursor", `url("./${cfg.dir}/grab.cur"), grab`, "important");
+
+      let zoomed = false;
+      const syncZoomPad = () => {
+        const curFile = zoomed ? "zoom-out.cur" : "zoom-in.cur";
+        const fb = zoomed ? "zoom-out" : "zoom-in";
+        sbZoom.style.setProperty("cursor", `url("./${cfg.dir}/${curFile}"), ${fb}`, "important");
+        sbZoomState.textContent = zoomed ? "ZOOM-OUT" : "ZOOM-IN";
+      };
+      syncZoomPad();
+      sbZoom.onclick = () => {
+        zoomed = !zoomed;
+        syncZoomPad();
+      };
 
       sbGrab.onmousedown = () => {
-        sbGrab.style.cursor = `url("./${cfg.dir}/grabbing.cur"), grabbing`;
+        sbGrab.style.setProperty("cursor", `url("./${cfg.dir}/grabbing.cur"), grabbing`, "important");
         sbGrabState.textContent = "GRABBING";
       };
       sbGrab.onmouseup = sbGrab.onmouseleave = () => {
-        sbGrab.style.cursor = `url("./${cfg.dir}/grab.cur"), grab`;
+        sbGrab.style.setProperty("cursor", `url("./${cfg.dir}/grab.cur"), grab`, "important");
         sbGrabState.textContent = "IDLE";
       };
     }
@@ -1198,7 +1211,7 @@
         card.className = "card" + (pinnedFile === file ? " pinned" : "");
         card.dataset.file = file;
         card.style.setProperty("--stagger", `${idx * 16}ms`);
-        card.style.cursor = `url("./${cfg.dir}/${file}"), ${fallback}`;
+        card.style.setProperty("cursor", `url("./${cfg.dir}/${file}"), ${fallback}`, "important");
 
         const isAni = cat === "ani";
         card.innerHTML = `
@@ -1212,13 +1225,15 @@
 
         if (file === "grab.cur") {
           card.addEventListener("mousedown", () => {
-            card.style.cursor = `url("./${cfg.dir}/grabbing.cur"), grabbing`;
+            card.style.setProperty("cursor", `url("./${cfg.dir}/grabbing.cur"), grabbing`, "important");
             card.querySelector(".card-icon").src = `./${cfg.dir}/grabbing.cur`;
           });
-          card.addEventListener("mouseup", () => {
-            card.style.cursor = `url("./${cfg.dir}/grab.cur"), grab`;
+          const resetGrab = () => {
+            card.style.setProperty("cursor", `url("./${cfg.dir}/grab.cur"), grab`, "important");
             card.querySelector(".card-icon").src = `./${cfg.dir}/grab.cur`;
-          });
+          };
+          card.addEventListener("mouseup", resetGrab);
+          card.addEventListener("mouseleave", resetGrab);
         }
 
         card.addEventListener("mouseenter", () => {

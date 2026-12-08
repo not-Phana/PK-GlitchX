@@ -33,15 +33,26 @@
     "no-drop": "no-drop.cur",
     "cell": "cell.cur",
     "grab": "grab.cur",
+    "-webkit-grab": "grab.cur",
     "grabbing": "grabbing.cur",
+    "-webkit-grabbing": "grabbing.cur",
     "all-scroll": "all-scroll.cur",
     "col-resize": "col-resize.cur",
     "row-resize": "row-resize.cur",
     "zoom-in": "zoom-in.cur",
-    "zoom-out": "zoom-out.cur"
+    "-webkit-zoom-in": "zoom-in.cur",
+    "zoom-out": "zoom-out.cur",
+    "-webkit-zoom-out": "zoom-out.cur"
   };
 
   const ALL_MAP = { ...SYSTEM_MAP, ...EXTRAS_MAP };
+
+  const CANONICAL_CUR = {
+    "-webkit-grab": "grab",
+    "-webkit-grabbing": "grabbing",
+    "-webkit-zoom-in": "zoom-in",
+    "-webkit-zoom-out": "zoom-out"
+  };
 
   const ANIM_SPECS = {
     "wait": { prefix: "busy", count: 12, intervalMs: 65 },
@@ -53,6 +64,8 @@
     "grabbing": { prefix: "grabbing", count: 6, intervalMs: 75 },
     "alias": { prefix: "alias", count: 6, intervalMs: 85 }
   };
+
+  const preloadedUrls = new Set();
 
   const PAGE_HOST = location.protocol === "file:" ? "local-file" : location.hostname;
 
@@ -106,15 +119,20 @@
     const base = cursorDir();
     const rules = [];
     if (state.mode === "all") {
-      rules.push(`html, body { cursor: url("${chrome.runtime.getURL(`${base}/normal.cur`)}"), default; }`);
-      rules.push(`a, button, [role="button"], summary, select { cursor: url("${chrome.runtime.getURL(`${base}/link.cur`)}"), pointer; }`);
-      rules.push(`input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]), textarea, [contenteditable="true"] { cursor: url("${chrome.runtime.getURL(`${base}/text.cur`)}"), text; }`);
+      rules.push(`:where(html, body) { cursor: url("${chrome.runtime.getURL(`${base}/normal.cur`)}"), default; }`);
+      rules.push(`:where(a, button, [role="button"], summary, select) { cursor: url("${chrome.runtime.getURL(`${base}/link.cur`)}"), pointer; }`);
+      rules.push(`:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]), textarea, [contenteditable="true"]) { cursor: url("${chrome.runtime.getURL(`${base}/text.cur`)}"), text; }`);
     }
 
     const map = activeMap();
     for (const [kw, file] of Object.entries(map)) {
+      if (CANONICAL_CUR[kw]) continue;
       const url = chrome.runtime.getURL(`${base}/${file}`);
       rules.push(`html [data-pk-cur="${kw}"], [data-pk-cur="${kw}"] { cursor: url("${url}"), ${kw} !important; }`);
+    }
+    if (map["grabbing"]) {
+      const grabUrl = chrome.runtime.getURL(`${base}/${map["grabbing"]}`);
+      rules.push(`html[data-pk-drag="grabbing"], html[data-pk-drag="grabbing"] * { cursor: url("${grabUrl}"), grabbing !important; }`);
     }
 
     for (const [kw, spec] of Object.entries(ANIM_SPECS)) {
@@ -123,7 +141,15 @@
       }
       for (let i = 0; i < spec.count; i++) {
         const url = chrome.runtime.getURL(`${base}/anim/${spec.prefix}_${i}.cur`);
+        if (!preloadedUrls.has(url)) {
+          preloadedUrls.add(url);
+          const pre = new Image();
+          pre.src = url;
+        }
         rules.push(`html [data-pk-cur="${kw}"][data-pk-frame="${i}"], [data-pk-cur="${kw}"][data-pk-frame="${i}"] { cursor: url("${url}"), ${kw} !important; }`);
+        if (kw === "grabbing") {
+          rules.push(`html[data-pk-drag="grabbing"][data-pk-frame="${i}"], html[data-pk-drag="grabbing"][data-pk-frame="${i}"] * { cursor: url("${url}"), grabbing !important; }`);
+        }
       }
     }
 
@@ -148,6 +174,11 @@
 
   function removeStyles() {
     stopAnim();
+    isDragging = false;
+    dragKey = null;
+    document.documentElement.removeAttribute("data-pk-drag");
+    document.documentElement.removeAttribute("data-pk-cur");
+    document.documentElement.removeAttribute("data-pk-frame");
     if (lastEl && lastEl.hasAttribute("data-pk-cur")) {
       lastEl.removeAttribute("data-pk-cur");
     }
@@ -204,7 +235,8 @@
     }
     const parts = lower.split(",");
     const lastToken = parts[parts.length - 1].trim().split(/\s+/)[0];
-    return activeMap()[lastToken] ? lastToken : null;
+    const canonical = CANONICAL_CUR[lastToken] || lastToken;
+    return activeMap()[canonical] ? canonical : null;
   }
 
   function applyCursorForTarget(target) {
@@ -328,7 +360,11 @@
       isDragging = true;
       dragKey = kw === "grab" ? "grabbing" : kw;
       if (activeMap()[dragKey]) {
+        document.documentElement.setAttribute("data-pk-drag", dragKey);
         document.documentElement.setAttribute("data-pk-cur", dragKey);
+        if (state.animations && ANIM_SPECS[dragKey]) {
+          startAnim(document.documentElement, dragKey, true);
+        }
       }
     }
   }, { passive: true, capture: true });
@@ -336,7 +372,9 @@
     if (isDragging) {
       isDragging = false;
       dragKey = null;
+      document.documentElement.removeAttribute("data-pk-drag");
       document.documentElement.removeAttribute("data-pk-cur");
+      document.documentElement.removeAttribute("data-pk-frame");
     }
     applyCursorForTarget(e.target);
   }, { passive: true, capture: true });
