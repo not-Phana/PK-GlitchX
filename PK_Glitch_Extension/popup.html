@@ -5,469 +5,631 @@
   <title>PK GlitchX</title>
   <style>
     :root {
-      --primary: #ff003c;
-      --primary-grad: linear-gradient(90deg, #ff003c, #d9006c);
-      --secondary: #00f0ff;
-      --sec-rgb: 0, 240, 255;
-      --edge-l: #ee12e0;
-      --glow: rgba(255, 0, 60, 0.45);
+      --primary: #ff5f58;
+      --edge: #e84246;
+      --title: #f58078;
+      --ink: #ff8a84;
+      --coral: #f0605a;
+      --dim: #c67c76;
+      --faint: #985e5b;
+      --secondary: #5ef0f6;
+      --sec-rgb: 94, 240, 246;
+      --well: #1c0c11;
+      --base: #160a0e;
+      --glow: rgba(232, 66, 70, 0.35);
     }
     body.theme-blue {
       --primary: #008cff;
-      --primary-grad: linear-gradient(90deg, #008cff, #5a22ff);
-      --secondary: #58f8ff;
-      --sec-rgb: 88, 248, 255;
-      --edge-l: #6e1aff;
-      --glow: rgba(0, 140, 255, 0.50);
+      --secondary: #5ef0f6;
+      --glow: rgba(0, 140, 255, 0.40);
     }
     body.theme-inferno {
       --primary: #ff6a00;
-      --primary-grad: linear-gradient(90deg, #ff6a00, #ff2200);
       --secondary: #ffd84d;
       --sec-rgb: 255, 216, 77;
-      --edge-l: #ff2200;
-      --glow: rgba(255, 106, 0, 0.50);
+      --glow: rgba(255, 106, 0, 0.40);
     }
     body.theme-sky {
       --primary: #4b74e8;
-      --primary-grad: linear-gradient(90deg, #4b74e8, #f496f2);
       --secondary: #ffc14d;
       --sec-rgb: 255, 193, 77;
-      --edge-l: #f496f2;
-      --glow: rgba(75, 116, 232, 0.50);
+      --glow: rgba(75, 116, 232, 0.40);
     }
 
     * { box-sizing: border-box; }
 
-    @keyframes scanSweep {
-      0% { transform: translateY(-100%); }
-      100% { transform: translateY(520%); }
-    }
-
-    @keyframes glitchText {
-      0%, 92%, 100% { text-shadow: -1.5px 0 var(--edge-l), 1.5px 0 var(--secondary); transform: translate(0, 0); }
-      94% { text-shadow: -3px 0 var(--edge-l), 3px 0 var(--secondary); transform: translate(1px, 0); }
-      96% { text-shadow: 2px 0 var(--edge-l), -2px 0 var(--secondary); transform: translate(-1px, 0); }
-    }
-
-    @keyframes pulseSecondary {
-      0%, 100% { box-shadow: 0 0 8px rgba(var(--sec-rgb), 0.35), inset 0 0 8px rgba(var(--sec-rgb), 0.12); }
-      50% { box-shadow: 0 0 16px rgba(var(--sec-rgb), 0.65), inset 0 0 12px rgba(var(--sec-rgb), 0.22); }
-    }
-
     body {
       margin: 0;
-      width: 344px;
-      padding: 8px;
+      width: 374px;
+      padding: 6px;
       overflow: hidden;
-      background:
-        radial-gradient(circle at 90% 5%, var(--glow), transparent 50%),
-        radial-gradient(circle at 8% 92%, rgba(var(--sec-rgb), 0.15), transparent 50%),
-        #06060a;
-      color: #f8fafc;
-      font-family: "Segoe UI", system-ui, sans-serif;
-      cursor: url("cursors/normal.cur"), default;
+      background: #12080b;
+      color: #f2ecee;
+      font-family: "Bahnschrift", "Segoe UI", system-ui, sans-serif;
       user-select: none;
     }
-    ::-webkit-scrollbar { display: none; }
+
+    /* CAPRI Mainframe Outer Frame: Red Spine + Chamfered Panel */
+    .capri-frame {
+      display: flex;
+      gap: 5px;
+      align-items: stretch;
+    }
+
+    /* Left Red Chamfered Spine */
+    .spine {
+      width: 18px;
+      flex-shrink: 0;
+      position: relative;
+      background-color: #ee5a52;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(40, 10, 14, 0.14) 0px,
+        rgba(40, 10, 14, 0.14) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      clip-path: polygon(6px 0, 100% 0, 100% 100%, 0 100%, 0 6px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0 8px;
+    }
+    .spine-tick {
+      width: 8px;
+      height: 2px;
+      background: #3a1418;
+      margin-top: 210px;
+    }
+    .spine-ver {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: #2a1015;
+      font-family: Consolas, monospace;
+    }
+
+    /* Main Chamfered Dark-Wine Grid Panel */
+    .panel-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      padding: 1.5px;
+      background: #e84246;
+      clip-path: polygon(
+        0 0,
+        calc(100% - 14px) 0,
+        100% 14px,
+        100% 210px,
+        calc(100% - 5px) 216px,
+        calc(100% - 5px) calc(100% - 14px),
+        calc(100% - 19px) 100%,
+        0 100%
+      );
+    }
 
     .hud-shell {
       position: relative;
-      overflow: hidden;
-      padding: 10px;
-      background: linear-gradient(165deg, rgba(16, 17, 27, 0.96), rgba(8, 9, 14, 0.98));
-      border: 1px solid var(--primary);
-      box-shadow: 0 0 24px rgba(0, 0, 0, 0.7), inset 0 0 24px rgba(0, 240, 255, 0.05);
-      clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+      padding: 10px 12px 9px 10px;
+      background-color: #261016;
+      background-image:
+        linear-gradient(to bottom, rgba(110, 22, 34, 0.28) 0%, rgba(36, 14, 20, 0) 140px),
+        linear-gradient(to right, rgba(255, 95, 88, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 95, 88, 0.055) 1px, transparent 1px),
+        repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 0px, rgba(255, 255, 255, 0.022) 1px, transparent 1px, transparent 3px);
+      background-size: 100% 100%, 24px 24px, 24px 24px, 100% 3px;
+      clip-path: polygon(
+        0 0,
+        calc(100% - 13px) 0,
+        100% 13px,
+        100% 209px,
+        calc(100% - 5px) 215px,
+        calc(100% - 5px) calc(100% - 13px),
+        calc(100% - 18px) 100%,
+        0 100%
+      );
     }
-
-    .hud-shell::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      height: 22%;
-      background: linear-gradient(180deg, transparent, rgba(0, 240, 255, 0.06), transparent);
-      pointer-events: none;
-      animation: scanSweep 4.5s linear infinite;
-    }
-
-    .corner { position: absolute; width: 12px; height: 12px; pointer-events: none; }
-    .c-tr { top: 0; right: 0; border-top: 2px solid var(--secondary); border-right: 2px solid var(--secondary); }
-    .c-bl { bottom: 0; left: 0; border-bottom: 2px solid var(--primary); border-left: 2px solid var(--primary); }
 
     /* Header */
     .hdr {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding-bottom: 8px;
-      margin-bottom: 8px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      gap: 9px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid rgba(232, 66, 70, 0.72);
     }
     .logo-frame {
-      width: 38px;
-      height: 38px;
-      padding: 3px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--primary), var(--secondary));
-      box-shadow: -2px 0 12px var(--glow), 2px 0 12px rgba(0, 240, 255, 0.35);
+      width: 40px;
+      height: 44px;
+      border: 1.5px solid #e84246;
+      background: #160a0e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
       flex-shrink: 0;
     }
-    .logo-inner { width: 100%; height: 100%; border-radius: 8px; background: #0a0a10; padding: 2px; }
-    .logo { width: 100%; height: 100%; border-radius: 6px; display: block; }
+    .logo {
+      width: 26px;
+      height: 26px;
+      margin-top: 3px;
+      object-fit: contain;
+    }
+    .logo-tag {
+      width: 100%;
+      text-align: center;
+      background: #e84246;
+      color: #160a0e;
+      font-size: 7px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      font-family: Consolas, monospace;
+      line-height: 11px;
+    }
     .hdr-mid { flex: 1; min-width: 0; }
     .title {
-      font-size: 14px;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      color: #ffffff;
-      animation: glitchText 4s infinite;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #f0605a;
+      line-height: 1.05;
     }
     .ver {
-      font-size: 10px;
+      font-size: 9px;
+      color: var(--dim);
       font-family: Consolas, monospace;
-      color: #94a3b8;
+      letter-spacing: 0.07em;
       margin-top: 2px;
-      letter-spacing: 0.08em;
     }
-
+    .hdr-bar {
+      height: 2px;
+      background: #5ef0f6;
+      box-shadow: 0 0 8px rgba(94, 240, 246, 0.7);
+      margin-top: 4px;
+    }
     .pill {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
-      letter-spacing: 0.1em;
-      padding: 4px 10px;
       font-family: Consolas, monospace;
-      border: 1px solid var(--secondary);
-      color: var(--secondary);
-      background: rgba(0, 240, 255, 0.09);
-      animation: pulseSecondary 2.4s ease-in-out infinite;
-      clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+      letter-spacing: 0.1em;
+      padding: 3px 7px;
+      border: 1px solid #5ef0f6;
+      color: #5ef0f6;
+      background: rgba(12, 42, 46, 0.55);
+      box-shadow: 0 0 8px rgba(94, 240, 246, 0.25);
+      white-space: nowrap;
     }
+    .pill::before { content: "\25C8  "; font-size: 9px; }
     .pill.off {
-      border-color: #ff003c;
-      color: #ff003c;
-      background: rgba(255, 0, 60, 0.12);
-      animation: none;
+      border-color: #985e5b;
+      color: #985e5b;
+      background: #1c0c11;
+      box-shadow: none;
     }
 
-    /* Cards */
+    /* Ruler accent strip */
+    .ruler-strip {
+      height: 4px;
+      margin-bottom: 7px;
+      background-image: repeating-linear-gradient(
+        to right,
+        rgba(255, 95, 88, 0.5) 0px,
+        rgba(255, 95, 88, 0.5) 1px,
+        transparent 1px,
+        transparent 18px
+      );
+      border-bottom: 1px solid rgba(255, 95, 88, 0.42);
+    }
+
+    /* CAPRI Cards */
     .card {
       position: relative;
-      background: linear-gradient(180deg, rgba(20, 22, 34, 0.88), rgba(12, 13, 21, 0.94));
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-left: 2px solid var(--primary);
-      border-radius: 8px;
-      padding: 7px 10px;
-      margin-bottom: 6px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      padding: 7px 9px;
+      margin-bottom: 7px;
+      border: 1px solid rgba(232, 66, 70, 0.55);
+      background-image:
+        repeating-linear-gradient(
+          135deg,
+          rgba(255, 95, 88, 0.06) 0px,
+          rgba(255, 95, 88, 0.06) 1.5px,
+          transparent 1.5px,
+          transparent 7px
+        ),
+        linear-gradient(to bottom, rgba(110, 22, 34, 0.36), rgba(40, 8, 14, 0.52));
     }
 
-    .row { display: flex; align-items: center; justify-content: space-between; padding: 2px 0; }
-    .row + .row { border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 6px; margin-top: 5px; }
-    .label { font-size: 12.5px; font-weight: 700; color: #f8fafc; letter-spacing: 0.02em; }
-    .sub { font-size: 10.5px; color: #64748b; margin-top: 1px; }
+    .sec-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+    .label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: #f58078;
+    }
+    .label-cyan { color: #5ef0f6; font-family: Consolas, monospace; font-size: 10.5px; }
+    .sub {
+      font-size: 9.5px;
+      color: var(--dim);
+      margin-top: 1px;
+    }
 
-    /* Neon Switch */
-    .switch { position: relative; display: inline-block; width: 44px; height: 22px; flex-shrink: 0; }
+    /* Switch Rows */
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3px 0;
+    }
+    .row + .row {
+      margin-top: 4px;
+      padding-top: 5px;
+      border-top: 1px solid rgba(232, 66, 70, 0.28);
+    }
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 20px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider {
       position: absolute;
       inset: 0;
-      cursor: pointer;
-      background: #171926;
-      border: 1px solid #333952;
-      border-radius: 999px;
-      transition: 0.18s ease;
+      border: 1px solid #e84246;
+      background: #1c0c11;
+      transition: 0.16s ease;
     }
     .slider:before {
       content: "";
       position: absolute;
-      height: 16px;
-      width: 16px;
+      width: 14px;
+      height: 14px;
       left: 2px;
       top: 2px;
-      background: #94a3b8;
-      border-radius: 50%;
-      transition: 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      background: #c67c76;
+      transition: 0.16s ease;
     }
     input:checked + .slider {
-      background: var(--primary-grad);
-      border-color: var(--primary);
-      box-shadow: 0 0 14px var(--glow);
+      border-color: #5ef0f6;
+      background: rgba(16, 68, 74, 0.68);
+      box-shadow: 0 0 8px rgba(94, 240, 246, 0.28);
     }
     input:checked + .slider:before {
-      transform: translateX(22px);
-      background: var(--secondary);
-      box-shadow: 0 0 10px var(--secondary);
+      transform: translateX(24px);
+      background: #5ef0f6;
+      box-shadow: 0 0 8px #5ef0f6;
     }
 
-    /* Segmented Tabs & Theme Picker */
-    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 5px; }
-    .seg.seg-themes { grid-template-columns: repeat(2, 1fr); }
+    /* 4 CAPRI Theme Cards */
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
+    .seg.seg-themes { grid-template-columns: repeat(4, 1fr); gap: 5px; }
     .seg-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 5px 6px;
-      border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      background: #0d0e16;
-      color: #94a3b8;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.15s ease;
-    }
-    .seg-btn:hover { color: #e2e8f0; border-color: rgba(255, 255, 255, 0.22); }
-    .seg-btn.active {
-      border-color: var(--secondary);
-      color: var(--secondary);
-      background: rgba(0, 240, 255, 0.10);
-      box-shadow: 0 0 14px rgba(0, 240, 255, 0.22);
-    }
-    .seg-btn.active-crimson {
-      border-color: #ff003c;
-      color: #ff003c;
-      background: rgba(255, 0, 60, 0.12);
-      box-shadow: 0 0 14px rgba(255, 0, 60, 0.28);
-    }
-    .seg-btn.active-blue {
-      border-color: #008cff;
-      color: #58f8ff;
-      background: rgba(0, 140, 255, 0.16);
-      box-shadow: 0 0 14px rgba(0, 140, 255, 0.35);
-    }
-    .seg-btn.active-inferno {
-      border-color: #ff6a00;
-      color: #ffd84d;
-      background: rgba(255, 106, 0, 0.16);
-      box-shadow: 0 0 14px rgba(255, 106, 0, 0.35);
-    }
-    .seg-btn.active-sky {
-      border-color: #4b74e8;
-      color: #ffc14d;
-      background: rgba(75, 116, 232, 0.18);
-      box-shadow: 0 0 14px rgba(244, 150, 242, 0.32);
-    }
-    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-    .dot-crim { background: #ff003c; box-shadow: 0 0 6px #ff003c; }
-    .dot-blue { background: #008cff; box-shadow: 0 0 6px #008cff; }
-    .dot-inferno { background: #ff6a00; box-shadow: 0 0 6px #ffd84d; }
-    .dot-sky { background: #4b74e8; box-shadow: 0 0 6px #f496f2; }
-
-    /* Speed Slider */
-    .speed-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .speed-val {
-      color: var(--secondary);
-      font-size: 13px;
-      font-weight: 800;
-      font-family: Consolas, monospace;
-      text-shadow: 0 0 10px rgba(0, 240, 255, 0.55);
-    }
-    input[type="range"] {
-      -webkit-appearance: none;
-      width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: #1a1c2b;
-      outline: none;
-      cursor: grab;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: var(--primary);
-      border: 2px solid var(--secondary);
-      box-shadow: 0 0 14px var(--glow);
-      cursor: grabbing;
-      transition: transform 0.1s;
-    }
-    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
-    .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
-    .chip {
-      padding: 4px 0;
-      border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: #0b0c13;
-      color: #94a3b8;
-      font-size: 11px;
-      font-weight: 700;
-      font-family: Consolas, monospace;
-      cursor: pointer;
-      transition: 0.12s;
-    }
-    .chip:hover { color: #ffffff; border-color: var(--primary); }
-    .chip.active {
-      border-color: var(--primary);
-      color: var(--primary);
-      background: rgba(255, 255, 255, 0.06);
-      box-shadow: 0 0 12px var(--glow);
-    }
-
-    /* Live Preview Pads */
-    .test-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 5px; }
-    .pad {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 3px;
+      padding: 6px 3px 5px;
+      border: 1px solid rgba(232, 66, 70, 0.50);
+      background-image:
+        repeating-linear-gradient(135deg, rgba(255, 95, 88, 0.05) 0 1.5px, transparent 1.5px 6px),
+        linear-gradient(to bottom, rgba(80, 20, 32, 0.45), rgba(28, 12, 17, 0.65));
+      color: #f2ecee;
+      font-family: "Bahnschrift", "Segoe UI", sans-serif;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: 0.12s ease;
+    }
+    .seg-btn.row-btn {
+      flex-direction: row;
+      padding: 5px 6px;
+      font-size: 10px;
+    }
+    .seg-btn:hover { border-color: #5ef0f6; color: #5ef0f6; }
+    .seg-btn.active {
+      border-color: #5ef0f6;
+      color: #5ef0f6;
+      background-image:
+        repeating-linear-gradient(135deg, rgba(94, 240, 246, 0.08) 0 1.5px, transparent 1.5px 6px),
+        linear-gradient(to bottom, rgba(20, 56, 62, 0.55), rgba(18, 22, 30, 0.72));
+      box-shadow: 0 0 10px rgba(94, 240, 246, 0.25);
+    }
+    .seg-btn.active-crimson,
+    .seg-btn.active-blue,
+    .seg-btn.active-inferno,
+    .seg-btn.active-sky {
+      border-color: #5ef0f6;
+      color: #5ef0f6;
+      background-image:
+        repeating-linear-gradient(135deg, rgba(94, 240, 246, 0.08) 0 1.5px, transparent 1.5px 6px),
+        linear-gradient(to bottom, rgba(20, 56, 62, 0.58), rgba(18, 20, 28, 0.75));
+      box-shadow: 0 0 10px rgba(94, 240, 246, 0.28);
+    }
+    .theme-preview { width: 22px; height: 22px; image-rendering: pixelated; }
+    .mini-pill {
+      font-size: 8px;
+      font-family: Consolas, monospace;
+      font-weight: 800;
+      padding: 1px 5px;
+      border: 1px solid rgba(232, 66, 70, 0.55);
+      background: #1c0c11;
+      color: #ffb3ac;
+    }
+    .seg-btn.active-crimson .mini-pill,
+    .seg-btn.active-blue .mini-pill,
+    .seg-btn.active-inferno .mini-pill,
+    .seg-btn.active-sky .mini-pill {
+      border-color: #5ef0f6;
+      background: rgba(16, 68, 74, 0.7);
+      color: #5ef0f6;
+    }
+    .seg-btn.active-crimson .mini-pill::after,
+    .seg-btn.active-blue .mini-pill::after,
+    .seg-btn.active-inferno .mini-pill::after,
+    .seg-btn.active-sky .mini-pill::after { content: "ON"; }
+    .seg-btn:not(.active-crimson):not(.active-blue):not(.active-inferno):not(.active-sky) .mini-pill::after { content: "USE"; }
+
+    /* Speed Slider */
+    .speed-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+    .speed-val {
+      color: #5ef0f6;
+      font-size: 12px;
+      font-weight: 800;
+      font-family: Consolas, monospace;
+      text-shadow: 0 0 8px rgba(94, 240, 246, 0.5);
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 5px;
+      background: #1c0c11;
+      border: 1px solid rgba(232, 66, 70, 0.45);
+      outline: none;
+      cursor: grab;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 12px;
+      height: 14px;
+      background: #5ef0f6;
+      border: 1px solid #160a0e;
+      box-shadow: 0 0 8px rgba(94, 240, 246, 0.7);
+      cursor: grabbing;
+    }
+    .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 5px; }
+    .chip {
+      padding: 3px 0;
+      border: 1px solid rgba(232, 66, 70, 0.45);
+      background: #1c0c11;
+      color: #c67c76;
+      font-size: 10px;
+      font-weight: 800;
+      font-family: Consolas, monospace;
+      cursor: pointer;
+      transition: 0.12s;
+    }
+    .chip:hover { color: #5ef0f6; border-color: #5ef0f6; }
+    .chip.active {
+      border-color: #5ef0f6;
+      color: #5ef0f6;
+      background: rgba(16, 68, 74, 0.65);
+      box-shadow: 0 0 8px rgba(94, 240, 246, 0.25);
+    }
+
+    /* Live Preview Pads */
+    .test-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 4px; }
+    .pad {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
       padding: 5px 2px;
-      border-radius: 7px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: #090a10;
-      transition: 0.14s ease;
+      border: 1px solid rgba(232, 66, 70, 0.45);
+      background: #1a0b10;
+      transition: 0.12s ease;
     }
     .pad:hover {
-      border-color: var(--secondary);
-      background: rgba(0, 240, 255, 0.07);
-      box-shadow: 0 0 14px rgba(0, 240, 255, 0.24);
-      transform: translateY(-2px);
+      border-color: #5ef0f6;
+      background: rgba(16, 68, 74, 0.35);
+      box-shadow: 0 0 10px rgba(94, 240, 246, 0.25);
     }
-    .pad img { width: 24px; height: 24px; image-rendering: pixelated; }
-    .pad-lbl { font-size: 9px; font-weight: 800; letter-spacing: 0.06em; color: #cbd5e1; }
-    .pad:hover .pad-lbl { color: var(--secondary); }
+    .pad img { width: 22px; height: 22px; image-rendering: pixelated; }
+    .pad-lbl { font-size: 8.5px; font-weight: 800; letter-spacing: 0.06em; color: #ffb3ac; font-family: Consolas, monospace; }
+    .pad:hover .pad-lbl { color: #5ef0f6; }
 
-    /* Bottom Actions */
-    .actions { display: grid; grid-template-columns: 1fr auto; gap: 7px; }
+    /* Bottom Footer Actions */
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(232, 66, 70, 0.45);
+    }
+    .brand-foot {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #e84246;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+    .btn-row { display: flex; gap: 5px; }
     .btn {
-      padding: 8px 12px;
-      border-radius: 7px;
-      border: 1px solid var(--primary);
-      background: #10111a;
-      color: #e2e8f0;
-      font-size: 11.5px;
-      font-weight: 700;
+      padding: 5px 9px;
+      border: 1px solid rgba(232, 66, 70, 0.6);
+      background: #1c0c11;
+      color: #ffb3ac;
+      font-family: Consolas, monospace;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
       cursor: pointer;
-      transition: 0.14s ease;
+      transition: 0.12s ease;
+      max-width: 165px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .btn:hover:not(:disabled) {
-      border-color: var(--secondary);
-      color: var(--secondary);
-      box-shadow: 0 0 12px rgba(0, 240, 255, 0.22);
+      border-color: #5ef0f6;
+      color: #5ef0f6;
+      box-shadow: 0 0 8px rgba(94, 240, 246, 0.24);
     }
     .btn.paused {
-      border-color: #ff003c;
-      color: #ff003c;
-      background: rgba(255, 0, 60, 0.12);
+      border-color: #ff5f58;
+      color: #5ef0f6;
+      background: rgba(232, 66, 70, 0.20);
     }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
   </style>
 </head>
 <body>
-  <div class="hud-shell">
-    <div class="corner c-tr"></div>
-    <div class="corner c-bl"></div>
-
-    <div class="hdr">
-      <div class="logo-frame">
-        <div class="logo-inner">
-          <img class="logo" src="icons/icon48.png" alt="PK GlitchX" />
-        </div>
-      </div>
-      <div class="hdr-mid">
-        <div class="title">PK GLITCHX</div>
-        <div class="ver">v1.5 // CYBER CURSORS</div>
-      </div>
-      <span class="pill" id="statusPill">ACTIVE</span>
+  <div class="capri-frame">
+    <div class="spine">
+      <div class="spine-tick"></div>
+      <div class="spine-ver">1.6.0V</div>
     </div>
 
-    <div class="card">
-      <div class="row">
-        <div>
-          <div class="label">Master Override</div>
-          <div class="sub">Force glitch cursors in Brave</div>
+    <div class="panel-wrap">
+      <div class="hud-shell">
+        <div class="hdr">
+          <div class="logo-frame">
+            <img class="logo" src="icons/icon48.png" alt="PK GlitchX" />
+            <div class="logo-tag">GLITCHX</div>
+          </div>
+          <div class="hdr-mid">
+            <div class="title">PK GLITCHX</div>
+            <div class="ver">v1.6 // BROWSER ENGINE</div>
+            <div class="hdr-bar"></div>
+          </div>
+          <span class="pill" id="statusPill">ACTIVE</span>
         </div>
-        <label class="switch">
-          <input type="checkbox" id="enabledToggle" />
-          <span class="slider"></span>
-        </label>
-      </div>
 
-      <div class="row">
-        <div>
-          <div class="label">Live Animations</div>
-          <div class="sub">Spin &amp; glitch frame loops</div>
-        </div>
-        <label class="switch">
-          <input type="checkbox" id="animToggle" />
-          <span class="slider"></span>
-        </label>
-      </div>
-    </div>
+        <div class="ruler-strip"></div>
 
-    <div class="card">
-      <div class="label">Color Theme</div>
-      <div class="seg seg-themes">
-        <button class="seg-btn" data-theme="crimson" id="themeCrimson">
-          <span class="dot dot-crim"></span> Crimson
-        </button>
-        <button class="seg-btn" data-theme="blue" id="themeBlue">
-          <span class="dot dot-blue"></span> Blue
-        </button>
-        <button class="seg-btn" data-theme="inferno" id="themeInferno">
-          <span class="dot dot-inferno"></span> Inferno
-        </button>
-        <button class="seg-btn" data-theme="sky" id="themeSky">
-          <span class="dot dot-sky"></span> Skyfall
-        </button>
-      </div>
-    </div>
+        <div class="card">
+          <div class="row">
+            <div>
+              <div class="label">Master Override</div>
+              <div class="sub">Force glitch cursors across tabs</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="enabledToggle" />
+              <span class="slider"></span>
+            </label>
+          </div>
 
-    <div class="card">
-      <div class="label">Override Scope</div>
-      <div class="seg">
-        <button class="seg-btn" data-mode="all" id="modeAll">All Cursors</button>
-        <button class="seg-btn" data-mode="extras" id="modeExtras">Web Extras Only</button>
-      </div>
-    </div>
+          <div class="row">
+            <div>
+              <div class="label">Live Animations</div>
+              <div class="sub">Spin &amp; glitch frame loops</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="animToggle" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
 
-    <div class="card">
-      <div class="speed-hdr">
-        <span class="label">Animation Speed</span>
-        <span class="speed-val" id="speedLabel">1.0x</span>
-      </div>
-      <input type="range" id="speedSlider" min="0.5" max="2.0" step="0.1" value="1.0" />
-      <div class="presets">
-        <button class="chip" data-speed="0.5">0.5x</button>
-        <button class="chip" data-speed="1.0">1.0x</button>
-        <button class="chip" data-speed="1.5">1.5x</button>
-        <button class="chip" data-speed="2.0">2.0x</button>
-      </div>
-    </div>
+        <div class="card">
+          <div class="sec-hdr">
+            <span class="label">Themes <span class="label-cyan">[4]</span></span>
+            <span class="sub">CLICK TO EQUIP</span>
+          </div>
+          <div class="seg seg-themes">
+            <button class="seg-btn" data-theme="crimson" id="themeCrimson">
+              <img class="theme-preview" src="cursors/normal.cur" alt="Crimson" />
+              <span>Crimson</span>
+              <span class="mini-pill"></span>
+            </button>
+            <button class="seg-btn" data-theme="blue" id="themeBlue">
+              <img class="theme-preview" src="cursors_blue/normal.cur" alt="Blue" />
+              <span>Blue</span>
+              <span class="mini-pill"></span>
+            </button>
+            <button class="seg-btn" data-theme="inferno" id="themeInferno">
+              <img class="theme-preview" src="cursors_inferno/normal.cur" alt="Inferno" />
+              <span>Inferno</span>
+              <span class="mini-pill"></span>
+            </button>
+            <button class="seg-btn" data-theme="sky" id="themeSky">
+              <img class="theme-preview" src="cursors_sky/normal.cur" alt="Skyfall" />
+              <span>Skyfall</span>
+              <span class="mini-pill"></span>
+            </button>
+          </div>
+        </div>
 
-    <div class="card">
-      <div class="label">Live Preview</div>
-      <div class="test-strip">
-        <div class="pad" id="padArrow">
-          <img id="imgArrow" src="cursors/normal.cur" alt="Arrow" />
-          <span class="pad-lbl">ARROW</span>
+        <div class="card">
+          <div class="label">Override Scope</div>
+          <div class="seg">
+            <button class="seg-btn row-btn" data-mode="all" id="modeAll">ALL CURSORS</button>
+            <button class="seg-btn row-btn" data-mode="extras" id="modeExtras">WEB EXTRAS ONLY</button>
+          </div>
         </div>
-        <div class="pad" id="padLink">
-          <img id="imgLink" src="cursors/link.cur" alt="Link" />
-          <span class="pad-lbl">LINK</span>
+
+        <div class="card">
+          <div class="speed-hdr">
+            <span class="label">Animation Speed</span>
+            <span class="speed-val" id="speedLabel">1.0x</span>
+          </div>
+          <input type="range" id="speedSlider" min="0.5" max="2.0" step="0.1" value="1.0" />
+          <div class="presets">
+            <button class="chip" data-speed="0.5">0.5x</button>
+            <button class="chip" data-speed="1.0">1.0x</button>
+            <button class="chip" data-speed="1.5">1.5x</button>
+            <button class="chip" data-speed="2.0">2.0x</button>
+          </div>
         </div>
-        <div class="pad" id="padWait">
-          <img id="imgWait" src="cursors/anim/busy_0.cur" alt="Wait" />
-          <span class="pad-lbl">WAIT</span>
+
+        <div class="card">
+          <div class="label">Live Preview</div>
+          <div class="test-strip">
+            <div class="pad" id="padArrow">
+              <img id="imgArrow" src="cursors/normal.cur" alt="Arrow" />
+              <span class="pad-lbl">ARROW</span>
+            </div>
+            <div class="pad" id="padLink">
+              <img id="imgLink" src="cursors/link.cur" alt="Link" />
+              <span class="pad-lbl">LINK</span>
+            </div>
+            <div class="pad" id="padWait">
+              <img id="imgWait" src="cursors/anim/busy_0.cur" alt="Wait" />
+              <span class="pad-lbl">WAIT</span>
+            </div>
+            <div class="pad" id="padGrab">
+              <img id="imgGrab" src="cursors/grab.cur" alt="Grab" />
+              <span class="pad-lbl">GRAB</span>
+            </div>
+            <div class="pad" id="padZoom">
+              <img id="imgZoom" src="cursors/zoom-in.cur" alt="Zoom" />
+              <span class="pad-lbl">ZOOM</span>
+            </div>
+          </div>
         </div>
-        <div class="pad" id="padGrab">
-          <img id="imgGrab" src="cursors/grab.cur" alt="Grab" />
-          <span class="pad-lbl">GRAB</span>
-        </div>
-        <div class="pad" id="padZoom">
-          <img id="imgZoom" src="cursors/zoom-in.cur" alt="Zoom" />
-          <span class="pad-lbl">ZOOM</span>
+
+        <div class="actions">
+          <span class="brand-foot">PK GLITCHX</span>
+          <div class="btn-row">
+            <button class="btn" id="siteBtn">Pause Site</button>
+            <button class="btn" id="resetBtn">Reset</button>
+          </div>
         </div>
       </div>
-    </div>
-
-    <div class="actions">
-      <button class="btn" id="siteBtn" disabled>Protected browser page</button>
-      <button class="btn" id="resetBtn">Reset</button>
     </div>
   </div>
 
