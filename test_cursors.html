@@ -3,200 +3,1110 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PK GlitchX - 28 Cursor Playground</title>
+  <title>PK GLITCHX // MAINFRAME PLAYGROUND</title>
   <style>
     :root {
-      --primary: #ff003c;
-      --secondary: #00f0ff;
-      --glow: rgba(255, 0, 60, 0.25);
+      --capri-edge: #E84246;
+      --capri-spine: #EE5A52;
+      --capri-head: #F05A5E;
+      --capri-title: #F58078;
+      --capri-ink: #FF8A84;
+      --capri-dim: #C67C76;
+      --capri-faint: #A86966;
+      --capri-cyan: #5EF0F6;
+      --capri-white: #F2ECEE;
+      --capri-frost: rgba(36, 14, 20, 0.86);
+      --capri-well: rgba(24, 10, 15, 0.92);
+      --capri-card: rgba(30, 12, 18, 0.82);
+
+      --accent: #FF5F58;
+      --accent-2: #5EF0F6;
+      --accent-glow: rgba(255, 95, 88, 0.34);
+      --cyan-glow: rgba(94, 240, 246, 0.32);
     }
+
     body.theme-blue {
-      --primary: #008cff;
-      --secondary: #58f8ff;
-      --glow: rgba(0, 140, 255, 0.28);
+      --accent: #00A8FF;
+      --accent-2: #58F8FF;
+      --accent-glow: rgba(0, 168, 255, 0.36);
     }
+
     body.theme-inferno {
-      --primary: #ff6a00;
-      --secondary: #ffd84d;
-      --glow: rgba(255, 106, 0, 0.28);
+      --accent: #FF7A1A;
+      --accent-2: #FFD84D;
+      --accent-glow: rgba(255, 122, 26, 0.38);
     }
+
+    body.theme-sky {
+      --accent: #6E85FF;
+      --accent-2: #FFE17D;
+      --accent-glow: rgba(110, 133, 255, 0.38);
+    }
+
     * { box-sizing: border-box; }
-    body {
+
+    html, body {
       margin: 0;
-      padding: 28px;
-      background: #0a0a0e;
-      color: #e9eef5;
-      font-family: "Segoe UI", system-ui, sans-serif;
-      cursor: url("./PK_Glitch_Cursors/normal.cur"), default;
+      padding: 0;
+      min-height: 100%;
+      background:
+        linear-gradient(rgba(232, 66, 70, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(232, 66, 70, 0.06) 1px, transparent 1px),
+        radial-gradient(circle at 82% 8%, var(--accent-glow), transparent 46%),
+        radial-gradient(circle at 12% 92%, rgba(232, 66, 70, 0.14), transparent 50%),
+        #12070B;
+      background-size: 24px 24px, 24px 24px, 100% 100%, 100% 100%, 100% 100%;
+      color: var(--capri-white);
+      font-family: "Consolas", "Cascadia Mono", "Segoe UI", monospace;
+      overflow-x: hidden;
     }
-    .hdr {
+
+    /* Subtle CRT scanline layer */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.015) 0px,
+        rgba(255, 255, 255, 0.015) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      z-index: 999;
+    }
+
+    .shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 22px 24px 32px;
+    }
+
+    /* Floating CAPRI Header */
+    .head-block {
+      margin-left: 36px;
+      margin-bottom: 12px;
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+
+    .head-block.booted {
+      animation: headIn 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .head-top {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
+      align-items: flex-end;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 6px;
+      gap: 16px;
+      flex-wrap: wrap;
     }
-    h1 {
+
+    .ver-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--capri-head);
+      margin-bottom: 2px;
+    }
+
+    .brand-title {
       margin: 0;
-      font-size: 22px;
-      letter-spacing: 0.06em;
-      color: var(--secondary);
+      font-size: 32px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: var(--capri-head);
+      text-shadow: 0 0 18px rgba(240, 90, 94, 0.32);
     }
-    .themes { display: flex; gap: 8px; }
-    .theme-btn {
-      padding: 6px 12px;
-      border-radius: 7px;
-      border: 1px solid #262636;
-      background: #12121a;
-      color: #cbd5e1;
+
+    .head-rule {
+      height: 2px;
+      width: 0;
+      margin: 7px 0 8px;
+      background: linear-gradient(90deg, var(--capri-edge), var(--capri-cyan) 72%, transparent);
+      box-shadow: 0 0 10px rgba(94, 240, 246, 0.25);
+    }
+
+    .head-block.booted .head-rule {
+      animation: ruleGrow 380ms cubic-bezier(0.22, 1, 0.36, 1) 60ms forwards;
+    }
+
+    .head-sub {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       font-size: 12px;
       font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--capri-head);
+    }
+
+    .head-chip {
+      display: inline-block;
+      width: 44px;
+      height: 12px;
+      background: var(--capri-edge);
+      box-shadow: 0 0 10px rgba(232, 66, 70, 0.45);
+    }
+
+    .reboot-btn {
+      background: rgba(24, 10, 15, 0.9);
+      border: 1px solid var(--capri-edge);
+      color: var(--capri-cyan);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 7px 14px;
       cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
     }
-    .theme-btn.active {
-      border-color: var(--primary);
-      color: var(--secondary);
-      box-shadow: 0 0 12px var(--glow);
-    }
-    p.sub {
-      margin: 0 0 22px;
-      color: #9ca3af;
-      font-size: 13px;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-      gap: 12px;
-    }
-    .card {
-      background: #12121a;
-      border: 1px solid #262636;
-      border-radius: 10px;
-      padding: 16px 12px;
-      text-align: center;
-      transition: border-color 0.12s ease, transform 0.12s ease;
-      user-select: none;
-    }
-    .card:hover {
-      border-color: var(--primary);
-      box-shadow: 0 0 14px var(--glow);
+
+    .reboot-btn:hover {
+      border-color: var(--capri-cyan);
+      box-shadow: 0 0 14px var(--cyan-glow);
       transform: translateY(-1px);
     }
-    .name {
-      font-weight: 700;
-      font-size: 14px;
-      color: var(--primary);
-      margin-bottom: 4px;
+
+    .reboot-btn:active {
+      transform: scale(0.95);
     }
-    .meta {
+
+    /* Mainframe Row: Left Tactical Spine + Chamfered HUD Panel */
+    .mainframe-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .spine {
+      width: 26px;
+      flex-shrink: 0;
+      background: var(--capri-spine);
+      clip-path: polygon(
+        5px 0,
+        100% 0,
+        100% calc(48% - 5px),
+        calc(100% - 5px) 48%,
+        100% calc(48% + 5px),
+        100% 100%,
+        0 100%,
+        0 5px
+      );
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+      transform-origin: center top;
+      transform: scaleY(0.05);
+      opacity: 0;
+      box-shadow: 0 0 20px rgba(238, 90, 82, 0.28);
+    }
+
+    .spine.booted {
+      animation: spineUnfold 300ms cubic-bezier(0.22, 1, 0.36, 1) 40ms forwards;
+    }
+
+    .spine-tick {
+      width: 10px;
+      height: 2px;
+      background: #1B090D;
+    }
+
+    .spine-ver {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      color: #1B090D;
+    }
+
+    .panel-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      transform-origin: center top;
+      transform: scaleY(0.95) translateY(12px);
+      opacity: 0;
+    }
+
+    .panel-wrap.booted {
+      animation: panelUnfold 300ms cubic-bezier(0.22, 1, 0.36, 1) 55ms forwards;
+    }
+
+    .panel {
+      position: relative;
+      background:
+        linear-gradient(rgba(232, 66, 70, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(232, 66, 70, 0.055) 1px, transparent 1px),
+        var(--capri-frost);
+      background-size: 16px 16px, 16px 16px, 100% 100%;
+      border: 1px solid rgba(232, 66, 70, 0.72);
+      clip-path: polygon(
+        0 0,
+        calc(100% - 20px) 0,
+        100% 20px,
+        100% calc(100% - 20px),
+        calc(100% - 20px) 100%,
+        0 100%
+      );
+      padding: 18px 20px 18px;
+      overflow: hidden;
+      box-shadow:
+        inset 0 0 40px rgba(0, 0, 0, 0.65),
+        0 18px 46px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Boot Cyan Rim Trace */
+    .boot-rim {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0;
+    }
+
+    .boot-rim.active {
+      animation: rimFade 620ms ease-out forwards;
+    }
+
+    .boot-rim rect {
+      fill: none;
+      stroke: var(--capri-cyan);
+      stroke-width: 2.5;
+      stroke-dasharray: 220 900;
+      stroke-dashoffset: 220;
+      filter: drop-shadow(0 0 6px var(--capri-cyan));
+    }
+
+    .boot-rim.active rect {
+      animation: rimTrace 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Boot Cyan Laser Scanline Sweep */
+    .boot-scan {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -40px;
+      height: 34px;
+      pointer-events: none;
+      z-index: 45;
+      opacity: 0;
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(94, 240, 246, 0.14) 70%,
+        rgba(94, 240, 246, 0.92) 96%,
+        var(--capri-cyan) 100%
+      );
+      box-shadow: 0 4px 16px rgba(94, 240, 246, 0.55);
+    }
+
+    .boot-scan.active {
+      animation: scanSweep 540ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Top Bar inside Mainframe */
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(232, 66, 70, 0.32);
+    }
+
+    .hud-label {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--capri-title);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hud-badge {
       font-size: 11px;
-      color: var(--secondary);
-      font-family: Consolas, monospace;
+      padding: 3px 10px;
+      border: 1px solid var(--capri-cyan);
+      color: var(--capri-cyan);
+      background: rgba(94, 240, 246, 0.08);
+      letter-spacing: 0.12em;
     }
+
+    /* Theme Switcher with Sliding Cyan Pill */
+    .theme-rail {
+      position: relative;
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      background: var(--capri-well);
+      border: 1px solid rgba(232, 66, 70, 0.42);
+    }
+
+    .theme-slider {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      height: calc(100% - 8px);
+      background: rgba(94, 240, 246, 0.13);
+      border: 1px solid var(--accent-2);
+      box-shadow: 0 0 14px var(--accent-glow);
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), width 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .theme-btn {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      background: transparent;
+      border: none;
+      color: var(--capri-dim);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: color 0.16s ease, transform 0.12s ease;
+    }
+
+    .theme-btn:hover { color: var(--capri-white); }
+    .theme-btn.active { color: var(--accent-2); }
+    .theme-btn.pulse { animation: btnPop 210ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .dot-crimson { background: #FF3B5C; box-shadow: 0 0 8px #FF3B5C; }
+    .dot-blue    { background: #00A8FF; box-shadow: 0 0 8px #00A8FF; }
+    .dot-inferno { background: #FF7A1A; box-shadow: 0 0 8px #FF7A1A; }
+    .dot-sky     { background: #6E85FF; box-shadow: 0 0 8px #6E85FF; }
+
+    /* Sub-nav Filter Tabs + Telemetry Bar */
+    .control-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+
+    .filter-tabs {
+      position: relative;
+      display: inline-flex;
+      gap: 2px;
+      border-bottom: 1px solid rgba(232, 66, 70, 0.35);
+    }
+
+    .tab-underline {
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      height: 2px;
+      background: var(--capri-cyan);
+      box-shadow: 0 0 10px var(--capri-cyan);
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .filter-btn {
+      background: transparent;
+      border: none;
+      color: var(--capri-dim);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      padding: 8px 14px 9px;
+      cursor: pointer;
+      transition: color 0.14s ease;
+    }
+
+    .filter-btn:hover { color: var(--capri-white); }
+    .filter-btn.active { color: var(--capri-cyan); }
+
+    /* Telemetry Preview Strip */
+    .telemetry {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--capri-well);
+      border: 1px solid rgba(232, 66, 70, 0.4);
+      padding: 7px 14px;
+      min-width: 340px;
+      flex: 1;
+      max-width: 560px;
+    }
+
+    .tele-preview {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      background: rgba(232, 66, 70, 0.1);
+      border: 1px solid var(--accent);
+      box-shadow: inset 0 0 10px var(--accent-glow);
+      flex-shrink: 0;
+    }
+
+    .tele-preview img {
+      width: 30px;
+      height: 30px;
+      image-rendering: pixelated;
+    }
+
+    .tele-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tele-file {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tele-css {
+      font-size: 11px;
+      color: var(--capri-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tele-state {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--capri-cyan);
+      padding: 3px 8px;
+      border: 1px solid rgba(94, 240, 246, 0.45);
+      background: rgba(94, 240, 246, 0.08);
+    }
+
+    /* Cursor Card Grid */
+    .grid-stage {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+      gap: 10px;
+    }
+
+    .grid.slide-next { animation: tabSlideNext 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .grid.slide-prev { animation: tabSlidePrev 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .card {
+      position: relative;
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(232, 66, 70, 0.03),
+          rgba(232, 66, 70, 0.03) 4px,
+          transparent 4px,
+          transparent 8px
+        ),
+        var(--capri-card);
+      border: 1px solid rgba(232, 66, 70, 0.38);
+      padding: 12px 10px 11px;
+      text-align: center;
+      user-select: none;
+      overflow: hidden;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+      transition: border-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+    }
+
+    .card:hover {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 16px var(--accent-glow), inset 0 0 14px rgba(94, 240, 246, 0.09);
+      transform: translateY(-2px);
+    }
+
+    .card.pinned {
+      border-color: var(--capri-cyan);
+      box-shadow: 0 0 18px var(--cyan-glow), inset 0 0 16px rgba(94, 240, 246, 0.14);
+    }
+
+    .card-icon-box {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 8px;
+      display: grid;
+      place-items: center;
+      background: rgba(14, 6, 9, 0.72);
+      border: 1px solid rgba(232, 66, 70, 0.32);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .card:hover .card-icon-box {
+      transform: scale(1.08);
+      border-color: var(--accent);
+    }
+
+    .card-icon {
+      width: 32px;
+      height: 32px;
+      image-rendering: pixelated;
+      pointer-events: none;
+    }
+
+    .name {
+      font-weight: 800;
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 3px;
+      letter-spacing: 0.03em;
+    }
+
+    .meta {
+      font-size: 10px;
+      color: var(--accent-2);
+      opacity: 0.9;
+    }
+
     .tag {
       display: inline-block;
-      margin-top: 8px;
+      margin-top: 7px;
       padding: 2px 7px;
-      font-size: 10px;
-      border-radius: 999px;
-      background: #1c1c28;
-      color: #cbd5e1;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      border: 1px solid rgba(232, 66, 70, 0.36);
+      background: rgba(20, 8, 12, 0.9);
+      color: var(--capri-light, #E8C5C2);
+    }
+
+    .tag.ani {
+      border-color: var(--capri-cyan);
+      color: var(--capri-cyan);
+    }
+
+    /* Click Ripple Effect on Card */
+    .ripple {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--capri-cyan);
+      background: rgba(94, 240, 246, 0.25);
+      transform: translate(-50%, -50%) scale(0);
+      pointer-events: none;
+      animation: rippleOut 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Interactive Sandbox Footer Zone */
+    .sandbox-row {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(232, 66, 70, 0.32);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+
+    .sandbox-box {
+      background: var(--capri-well);
+      border: 1px solid rgba(232, 66, 70, 0.38);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--capri-dim);
+    }
+
+    .sandbox-btn {
+      background: rgba(94, 240, 246, 0.14);
+      border: 1px solid var(--capri-cyan);
+      color: var(--capri-cyan);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      padding: 6px 12px;
+    }
+
+    .sandbox-input {
+      width: 100%;
+      background: rgba(14, 6, 9, 0.85);
+      border: 1px solid rgba(232, 66, 70, 0.45);
+      color: var(--capri-white);
+      font-family: inherit;
+      font-size: 11px;
+      padding: 6px 8px;
+      outline: none;
+    }
+
+    .sandbox-input:focus {
+      border-color: var(--capri-cyan);
+    }
+
+    .hud-foot {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--capri-dim);
+    }
+
+    .foot-status {
+      color: var(--capri-cyan);
+      font-weight: 800;
+    }
+
+    /* Keyframes */
+    @keyframes headIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes ruleGrow {
+      from { width: 0; }
+      to   { width: min(520px, 100%); }
+    }
+    @keyframes spineUnfold {
+      from { opacity: 0; transform: scaleY(0.05); }
+      to   { opacity: 1; transform: scaleY(1); }
+    }
+    @keyframes panelUnfold {
+      from { opacity: 0; transform: scaleY(0.95) translateY(12px); }
+      to   { opacity: 1; transform: scaleY(1) translateY(0); }
+    }
+    @keyframes scanSweep {
+      0%   { top: -40px; opacity: 0; }
+      12%  { opacity: 1; }
+      88%  { opacity: 1; }
+      100% { top: 105%; opacity: 0; }
+    }
+    @keyframes rimTrace {
+      from { stroke-dashoffset: 220; }
+      to   { stroke-dashoffset: -920; }
+    }
+    @keyframes rimFade {
+      0%   { opacity: 1; }
+      80%  { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    @keyframes btnPop {
+      0%   { transform: scale(1); }
+      45%  { transform: scale(0.92); }
+      100% { transform: scale(1); }
+    }
+    @keyframes tabSlideNext {
+      from { opacity: 0; transform: translateX(22px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes tabSlidePrev {
+      from { opacity: 0; transform: translateX(-22px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes rippleOut {
+      from { transform: translate(-50%, -50%) scale(0.3); opacity: 0.95; }
+      to   { transform: translate(-50%, -50%) scale(14); opacity: 0; }
     }
   </style>
 </head>
-<body>
-  <div class="hdr">
-    <h1 id="title">PK GLITCHX - 28 CURSOR PLAYGROUND</h1>
-    <div class="themes">
-      <button class="theme-btn" data-theme="crimson">Crimson</button>
-      <button class="theme-btn" data-theme="blue">Cyber Blue</button>
-      <button class="theme-btn active" data-theme="inferno">Inferno</button>
+<body class="theme-crimson">
+  <div class="shell">
+    <!-- Floating CAPRI Title Header -->
+    <header class="head-block" id="headBlock">
+      <div class="head-top">
+        <div>
+          <div class="ver-tag">1.4.0V // CYBER CURSOR ENGINE</div>
+          <h1 class="brand-title">PK GLITCHX</h1>
+          <div class="head-rule"></div>
+          <div class="head-sub">
+            <span class="head-chip"></span>
+            <span>MAINFRAME // 28 CURSOR PLAYGROUND</span>
+          </div>
+        </div>
+        <button class="reboot-btn" id="rebootBtn" type="button">REBOOT HUD</button>
+      </div>
+    </header>
+
+    <!-- Mainframe Row: Spine + Glass Panel -->
+    <div class="mainframe-row">
+      <aside class="spine" id="spineEl" aria-hidden="true">
+        <div class="spine-tick"></div>
+        <div class="spine-tick"></div>
+        <div class="spine-ver">1.4.0V</div>
+      </aside>
+
+      <div class="panel-wrap" id="panelWrap">
+        <main class="panel" id="panelEl">
+          <!-- Boot Visual Effects -->
+          <svg class="boot-rim" id="bootRim" viewBox="0 0 1000 600" preserveAspectRatio="none">
+            <rect x="2" y="2" width="996" height="596" pathLength="1120"></rect>
+          </svg>
+          <div class="boot-scan" id="bootScan"></div>
+
+          <!-- Panel Top Bar -->
+          <div class="hud-top">
+            <div class="hud-label">
+              <span>PLAYGROUND</span>
+              <span class="hud-badge" id="themeStatusBadge">CRIMSON ACTIVE</span>
+            </div>
+
+            <div class="theme-rail" id="themeRail">
+              <div class="theme-slider" id="themeSlider"></div>
+              <button class="theme-btn active" data-theme="crimson" type="button">
+                <span class="dot dot-crimson"></span>CRIMSON
+              </button>
+              <button class="theme-btn" data-theme="blue" type="button">
+                <span class="dot dot-blue"></span>CYBER BLUE
+              </button>
+              <button class="theme-btn" data-theme="inferno" type="button">
+                <span class="dot dot-inferno"></span>INFERNO
+              </button>
+              <button class="theme-btn" data-theme="sky" type="button">
+                <span class="dot dot-sky"></span>SKYFALL
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter Tabs & Telemetry Strip -->
+          <div class="control-bar">
+            <div class="filter-tabs" id="filterTabs">
+              <div class="tab-underline" id="tabUnderline"></div>
+              <button class="filter-btn active" data-filter="all" type="button">ALL [28]</button>
+              <button class="filter-btn" data-filter="win" type="button">WINDOWS [17]</button>
+              <button class="filter-btn" data-filter="web" type="button">WEB CSS [11]</button>
+              <button class="filter-btn" data-filter="ani" type="button">ANIMATED [2]</button>
+            </div>
+
+            <div class="telemetry" id="telemetry">
+              <div class="tele-preview">
+                <img id="teleImg" src="./PK_Glitch_Cursors/normal.cur" alt="Cursor preview" />
+              </div>
+              <div class="tele-info">
+                <div class="tele-file" id="teleFile">normal.cur // hs:(0,0)</div>
+                <div class="tele-css" id="teleCss">Hover or click any slot to copy CSS cursor rule</div>
+              </div>
+              <div class="tele-state" id="teleState">LIVE_READY</div>
+            </div>
+          </div>
+
+          <!-- 28 Cursor Cards -->
+          <div class="grid-stage">
+            <div class="grid" id="grid"></div>
+          </div>
+
+          <!-- Live Interactive Feel Test Pad -->
+          <div class="sandbox-row">
+            <div class="sandbox-box" id="sbLink">
+              <span>LINK TEST:</span>
+              <button class="sandbox-btn" id="sbLinkBtn" type="button">TEST POINTER</button>
+            </div>
+            <div class="sandbox-box" id="sbText">
+              <span>IBEAM TEST:</span>
+              <input class="sandbox-input" id="sbTextInput" type="text" value="PK_GLITCHX // EDIT ME" />
+            </div>
+            <div class="sandbox-box" id="sbGrab">
+              <span>HOLD CLICK TO GRAB</span>
+              <span class="tele-state" id="sbGrabState">IDLE</span>
+            </div>
+            <div class="sandbox-box" id="sbWait">
+              <span>HOVER BUSY / PRECISION</span>
+              <span class="tele-state" id="sbWaitState">CROSSHAIR</span>
+            </div>
+          </div>
+
+          <footer class="hud-foot">
+            <span>PK GLITCHX // 4 PACKS x 28 CURSORS (WINDOWS + CHROMIUM)</span>
+            <span class="foot-status" id="footStatus">HOVER_CARD // CLICK_COPY</span>
+          </footer>
+        </main>
+      </div>
     </div>
   </div>
-  <p class="sub">Hover any card to test its cursor live in the browser (Windows .ani loops animate at the OS level; .cur files work in all web CSS rules).</p>
-
-  <div class="grid" id="grid"></div>
 
   <script>
-    const cursors = [
-      ["normal.cur", "default", "0,0", "Windows"],
-      ["link.cur", "pointer", "10,0", "Windows"],
-      ["text.cur", "text", "15,15", "Windows"],
-      ["busy.ani", "wait", "16,16", "Windows ANI"],
-      ["working.ani", "progress", "0,0", "Windows ANI"],
-      ["precision.cur", "crosshair", "16,16", "Windows"],
-      ["unavailable.cur", "not-allowed", "16,16", "Windows"],
-      ["help.cur", "help", "0,0", "Windows"],
-      ["handwriting.cur", "crosshair", "0,31", "Windows"],
-      ["alternate.cur", "default", "16,0", "Windows"],
-      ["location.cur", "pointer", "16,31", "Windows"],
-      ["person.cur", "pointer", "16,16", "Windows"],
-      ["resize_ns.cur", "ns-resize", "16,16", "Windows"],
-      ["resize_ew.cur", "ew-resize", "16,16", "Windows"],
-      ["resize_nwse.cur", "nwse-resize", "16,16", "Windows"],
-      ["resize_nesw.cur", "nesw-resize", "16,16", "Windows"],
-      ["move.cur", "move", "16,16", "Windows"],
-      ["alias.cur", "alias", "0,0", "Web CSS"],
-      ["copy.cur", "copy", "0,0", "Web CSS"],
-      ["no-drop.cur", "no-drop", "0,0", "Web CSS"],
-      ["cell.cur", "cell", "16,16", "Web CSS"],
-      ["grab.cur", "grab", "16,16", "Web CSS (hold click)"],
-      ["grabbing.cur", "grabbing", "16,16", "Web CSS"],
-      ["all-scroll.cur", "all-scroll", "16,16", "Web CSS"],
-      ["col-resize.cur", "col-resize", "16,16", "Web CSS"],
-      ["row-resize.cur", "row-resize", "16,16", "Web CSS"],
-      ["zoom-in.cur", "zoom-in", "13,13", "Web CSS"],
-      ["zoom-out.cur", "zoom-out", "13,13", "Web CSS"]
+    const CURSORS = [
+      ["normal.cur", "default", "0,0", "Windows", "win"],
+      ["link.cur", "pointer", "10,0", "Windows", "win"],
+      ["text.cur", "text", "15,15", "Windows", "win"],
+      ["busy.ani", "wait", "16,16", "Windows ANI", "ani"],
+      ["working.ani", "progress", "0,0", "Windows ANI", "ani"],
+      ["precision.cur", "crosshair", "16,16", "Windows", "win"],
+      ["unavailable.cur", "not-allowed", "16,16", "Windows", "win"],
+      ["help.cur", "help", "0,0", "Windows", "win"],
+      ["handwriting.cur", "crosshair", "0,31", "Windows", "win"],
+      ["alternate.cur", "default", "16,0", "Windows", "win"],
+      ["location.cur", "pointer", "16,31", "Windows", "win"],
+      ["person.cur", "pointer", "16,16", "Windows", "win"],
+      ["resize_ns.cur", "ns-resize", "16,16", "Windows", "win"],
+      ["resize_ew.cur", "ew-resize", "16,16", "Windows", "win"],
+      ["resize_nwse.cur", "nwse-resize", "16,16", "Windows", "win"],
+      ["resize_nesw.cur", "nesw-resize", "16,16", "Windows", "win"],
+      ["move.cur", "move", "16,16", "Windows", "win"],
+      ["alias.cur", "alias", "0,0", "Web CSS", "web"],
+      ["copy.cur", "copy", "0,0", "Web CSS", "web"],
+      ["no-drop.cur", "no-drop", "0,0", "Web CSS", "web"],
+      ["cell.cur", "cell", "16,16", "Web CSS", "web"],
+      ["grab.cur", "grab", "16,16", "Web CSS (hold)", "web"],
+      ["grabbing.cur", "grabbing", "16,16", "Web CSS", "web"],
+      ["all-scroll.cur", "all-scroll", "16,16", "Web CSS", "web"],
+      ["col-resize.cur", "col-resize", "16,16", "Web CSS", "web"],
+      ["row-resize.cur", "row-resize", "16,16", "Web CSS", "web"],
+      ["zoom-in.cur", "zoom-in", "13,13", "Web CSS", "web"],
+      ["zoom-out.cur", "zoom-out", "13,13", "Web CSS", "web"]
     ];
 
-    const THEME_DIRS = {
-      crimson: "PK_Glitch_Cursors",
-      blue: "PK_Glitch_Cursors_Blue",
-      inferno: "PK_Glitch_Cursors_Inferno"
+    const THEMES = {
+      crimson: { label: "CRIMSON", dir: "PK_Glitch_Cursors", extDir: "cursors", cls: "theme-crimson" },
+      blue:    { label: "CYBER BLUE", dir: "PK_Glitch_Cursors_Blue", extDir: "cursors_blue", cls: "theme-blue" },
+      inferno: { label: "SOLAR INFERNO", dir: "PK_Glitch_Cursors_Inferno", extDir: "cursors_inferno", cls: "theme-inferno" },
+      sky:     { label: "SKYFALL", dir: "PK_Glitch_Cursors_Sky", extDir: "cursors_sky", cls: "theme-sky" }
     };
-    let activeTheme = "inferno";
+
+    const FILTER_ORDER = ["all", "win", "web", "ani"];
+    let activeTheme = "crimson";
+    let activeFilter = "all";
+    let pinnedFile = null;
+    let animFrame = 0;
+
+    const headBlock = document.getElementById("headBlock");
+    const spineEl = document.getElementById("spineEl");
+    const panelWrap = document.getElementById("panelWrap");
+    const bootRim = document.getElementById("bootRim");
+    const bootScan = document.getElementById("bootScan");
+    const rebootBtn = document.getElementById("rebootBtn");
 
     const grid = document.getElementById("grid");
-    const themeButtons = Array.from(document.querySelectorAll(".theme-btn"));
+    const themeSlider = document.getElementById("themeSlider");
+    const tabUnderline = document.getElementById("tabUnderline");
+    const themeStatusBadge = document.getElementById("themeStatusBadge");
+    const teleImg = document.getElementById("teleImg");
+    const teleFile = document.getElementById("teleFile");
+    const teleCss = document.getElementById("teleCss");
+    const teleState = document.getElementById("teleState");
+    const footStatus = document.getElementById("footStatus");
 
-    function renderPlayground() {
-      const dir = THEME_DIRS[activeTheme] || THEME_DIRS.crimson;
-      document.body.classList.toggle("theme-blue", activeTheme === "blue");
-      document.body.classList.toggle("theme-inferno", activeTheme === "inferno");
-      document.body.style.cursor = `url("./${dir}/normal.cur"), default`;
-      themeButtons.forEach((b) => b.classList.toggle("active", b.dataset.theme === activeTheme));
+    const themeButtons = Array.from(document.querySelectorAll(".theme-btn"));
+    const filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
+
+    function previewSrc(file, themeCfg, frameIdx) {
+      if (file === "busy.ani") {
+        return `./PK_Glitch_Extension/${themeCfg.extDir}/anim/busy_${frameIdx}.cur`;
+      }
+      if (file === "working.ani") {
+        return `./PK_Glitch_Extension/${themeCfg.extDir}/anim/working_${frameIdx}.cur`;
+      }
+      return `./${themeCfg.dir}/${file}`;
+    }
+
+    function playBootSequence() {
+      [headBlock, spineEl, panelWrap].forEach((el) => el.classList.remove("booted"));
+      bootRim.classList.remove("active");
+      bootScan.classList.remove("active");
+      void panelWrap.offsetWidth;
+      headBlock.classList.add("booted");
+      spineEl.classList.add("booted");
+      panelWrap.classList.add("booted");
+      setTimeout(() => {
+        bootRim.classList.add("active");
+        bootScan.classList.add("active");
+      }, 95);
+    }
+
+    function moveSlider(el, target, offsetLeft) {
+      if (!target) return;
+      el.style.width = `${target.offsetWidth}px`;
+      el.style.transform = `translateX(${target.offsetLeft - offsetLeft}px)`;
+    }
+
+    function updateTelemetry(file, hs, fallback, stateText) {
+      const cfg = THEMES[activeTheme];
+      teleImg.src = previewSrc(file, cfg, animFrame);
+      teleFile.textContent = `${file} // hs:(${hs})`;
+      teleCss.textContent = `cursor: url("./${cfg.dir}/${file}"), ${fallback};`;
+      if (stateText) teleState.textContent = stateText;
+    }
+
+    function applySandboxCursors(cfg) {
+      const linkBtn = document.getElementById("sbLinkBtn");
+      const textInput = document.getElementById("sbTextInput");
+      const sbGrab = document.getElementById("sbGrab");
+      const sbGrabState = document.getElementById("sbGrabState");
+      const sbWait = document.getElementById("sbWait");
+
+      document.body.style.cursor = `url("./${cfg.dir}/normal.cur"), default`;
+      rebootBtn.style.cursor = `url("./${cfg.dir}/link.cur"), pointer`;
+      themeButtons.forEach((b) => { b.style.cursor = `url("./${cfg.dir}/link.cur"), pointer`; });
+      filterButtons.forEach((b) => { b.style.cursor = `url("./${cfg.dir}/link.cur"), pointer`; });
+      linkBtn.style.cursor = `url("./${cfg.dir}/link.cur"), pointer`;
+      textInput.style.cursor = `url("./${cfg.dir}/text.cur"), text`;
+      sbGrab.style.cursor = `url("./${cfg.dir}/grab.cur"), grab`;
+      sbWait.style.cursor = `url("./${cfg.dir}/precision.cur"), crosshair`;
+
+      sbGrab.onmousedown = () => {
+        sbGrab.style.cursor = `url("./${cfg.dir}/grabbing.cur"), grabbing`;
+        sbGrabState.textContent = "GRABBING";
+      };
+      sbGrab.onmouseup = sbGrab.onmouseleave = () => {
+        sbGrab.style.cursor = `url("./${cfg.dir}/grab.cur"), grab`;
+        sbGrabState.textContent = "IDLE";
+      };
+    }
+
+    function renderGrid(slideDir) {
+      const cfg = THEMES[activeTheme];
+      const list = CURSORS.filter((c) => {
+        if (activeFilter === "all") return true;
+        if (activeFilter === "win") return c[4] === "win" || c[4] === "ani";
+        return c[4] === activeFilter;
+      });
+
+      grid.classList.remove("slide-next", "slide-prev");
+      if (slideDir) {
+        void grid.offsetWidth;
+        grid.classList.add(slideDir > 0 ? "slide-next" : "slide-prev");
+      }
 
       grid.innerHTML = "";
-      for (const [file, fallback, hs, kind] of cursors) {
+      for (const [file, fallback, hs, kind, cat] of list) {
         const card = document.createElement("div");
-        card.className = "card";
-        card.style.cursor = `url("./${dir}/${file}"), ${fallback}`;
-        if (file === "grab.cur") {
-          card.addEventListener("mousedown", () => {
-            card.style.cursor = `url("./${dir}/grabbing.cur"), grabbing`;
-          });
-          card.addEventListener("mouseup", () => {
-            card.style.cursor = `url("./${dir}/grab.cur"), grab`;
-          });
-        }
+        card.className = "card" + (pinnedFile === file ? " pinned" : "");
+        card.dataset.file = file;
+        card.style.cursor = `url("./${cfg.dir}/${file}"), ${fallback}`;
+
+        const isAni = cat === "ani";
         card.innerHTML = `
+          <div class="card-icon-box">
+            <img class="card-icon" src="${previewSrc(file, cfg, animFrame)}" alt="${file}" data-ani="${isAni ? file : ""}" />
+          </div>
           <div class="name">${file}</div>
           <div class="meta">hs: (${hs})</div>
-          <span class="tag">${kind}</span>
+          <span class="tag ${isAni ? "ani" : ""}">${kind}</span>
         `;
+
+        if (file === "grab.cur") {
+          card.addEventListener("mousedown", () => {
+            card.style.cursor = `url("./${cfg.dir}/grabbing.cur"), grabbing`;
+            card.querySelector(".card-icon").src = `./${cfg.dir}/grabbing.cur`;
+          });
+          card.addEventListener("mouseup", () => {
+            card.style.cursor = `url("./${cfg.dir}/grab.cur"), grab`;
+            card.querySelector(".card-icon").src = `./${cfg.dir}/grab.cur`;
+          });
+        }
+
+        card.addEventListener("mouseenter", () => {
+          updateTelemetry(file, hs, fallback, isAni ? "ANI_LOOP" : "ACTIVE_HOVER");
+        });
+
+        card.addEventListener("click", (e) => {
+          pinnedFile = file;
+          document.querySelectorAll(".card.pinned").forEach((el) => el.classList.remove("pinned"));
+          card.classList.add("pinned");
+
+          const rect = card.getBoundingClientRect();
+          const ripple = document.createElement("span");
+          ripple.className = "ripple";
+          ripple.style.left = `${e.clientX - rect.left}px`;
+          ripple.style.top = `${e.clientY - rect.top}px`;
+          card.appendChild(ripple);
+          setTimeout(() => ripple.remove(), 440);
+
+          const rule = `cursor: url("./${cfg.dir}/${file}"), ${fallback};`;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(rule).catch(() => {});
+          }
+          updateTelemetry(file, hs, fallback, "COPIED_CSS");
+          footStatus.textContent = `COPIED // ${file.toUpperCase()}`;
+        });
+
         grid.appendChild(card);
       }
     }
 
+    function applyTheme(themeKey, clickedBtn) {
+      activeTheme = themeKey;
+      const cfg = THEMES[activeTheme];
+      document.body.className = cfg.cls;
+      themeStatusBadge.textContent = `${cfg.label} ACTIVE`;
+      themeButtons.forEach((b) => {
+        b.classList.toggle("active", b.dataset.theme === activeTheme);
+      });
+      if (clickedBtn) {
+        clickedBtn.classList.remove("pulse");
+        void clickedBtn.offsetWidth;
+        clickedBtn.classList.add("pulse");
+      }
+      const activeBtn = themeButtons.find((b) => b.dataset.theme === activeTheme);
+      moveSlider(themeSlider, activeBtn, 4);
+      applySandboxCursors(cfg);
+      renderGrid(0);
+      const current = CURSORS.find((c) => c[0] === (pinnedFile || "normal.cur")) || CURSORS[0];
+      updateTelemetry(current[0], current[2], current[1], "THEME_SYNCED");
+      footStatus.textContent = `PACK_READY // ${cfg.label}`;
+    }
+
     themeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => applyTheme(btn.dataset.theme, btn));
+    });
+
+    filterButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
-        activeTheme = btn.dataset.theme;
-        renderPlayground();
+        const nextFilter = btn.dataset.filter;
+        if (nextFilter === activeFilter) return;
+        const dir = FILTER_ORDER.indexOf(nextFilter) > FILTER_ORDER.indexOf(activeFilter) ? 1 : -1;
+        activeFilter = nextFilter;
+        filterButtons.forEach((b) => b.classList.toggle("active", b.dataset.filter === activeFilter));
+        moveSlider(tabUnderline, btn, 0);
+        renderGrid(dir);
       });
     });
 
-    renderPlayground();
+    rebootBtn.addEventListener("click", playBootSequence);
+
+    window.addEventListener("resize", () => {
+      moveSlider(themeSlider, themeButtons.find((b) => b.dataset.theme === activeTheme), 4);
+      moveSlider(tabUnderline, filterButtons.find((b) => b.dataset.filter === activeFilter), 0);
+    });
+
+    // Live 12fps animation loop for busy.ani & working.ani previews
+    setInterval(() => {
+      animFrame = (animFrame + 1) % 12;
+      const cfg = THEMES[activeTheme];
+      document.querySelectorAll("img[data-ani]").forEach((img) => {
+        const f = img.getAttribute("data-ani");
+        if (f) img.src = previewSrc(f, cfg, animFrame);
+      });
+      if (teleFile.textContent.startsWith("busy.ani") || teleFile.textContent.startsWith("working.ani")) {
+        const f = teleFile.textContent.startsWith("busy.ani") ? "busy.ani" : "working.ani";
+        teleImg.src = previewSrc(f, cfg, animFrame);
+      }
+    }, 85);
+
+    applyTheme("crimson", null);
+    moveSlider(tabUnderline, filterButtons[0], 0);
+    playBootSequence();
   </script>
 </body>
 </html>
