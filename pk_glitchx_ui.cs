@@ -706,6 +706,14 @@ namespace PKGlitchX
         private TextBlock _statusText;
         private Border _navSlider;
         private TranslateTransform _navSliderTx;
+        private TranslateTransform _themeSelectorTx;
+        private TranslateTransform _speedSelectorTx;
+        private Border[] _speedCards = new Border[4];
+        private TextBlock[] _speedCardLabels = new TextBlock[4];
+        private TextBlock[] _speedCardSubs = new TextBlock[4];
+        private Border _motionToggleCard;
+        private Border _motionTogglePill;
+        private TextBlock _motionTogglePillTxt;
         private TranslateTransform _tabSlideTx;
         private StackPanel[] _tabButtons = new StackPanel[4];
 
@@ -1428,33 +1436,50 @@ namespace PKGlitchX
             modHead.Children.Add(mhRight);
             sp.Children.Add(modHead);
 
-            // 4 Theme Cards Row
+            // 4 Theme Cards Row with sliding glowing selector overlay
+            var cardsHost = new Grid();
             var cards = new Grid();
             for (int c = 0; c < 4; c++) cards.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
             _cardCrimson = BuildModuleCard("THEME", "CRIMSON", GetPreview("crimson", "normal.cur"),
-                out _pillCrimson, out _pillCrimsonTxt, (s, e) => { _cfg.theme = "crimson"; RefreshUiState("CRIMSON_SELECTED"); }, 92);
+                out _pillCrimson, out _pillCrimsonTxt, (s, e) => { _cfg.theme = "crimson"; AnimateThemeSelector(0); RefreshUiState("CRIMSON_SELECTED"); }, 92);
             Grid.SetColumn(_cardCrimson, 0);
             _cardCrimson.Margin = new Thickness(0, 0, 6, 0);
             cards.Children.Add(_cardCrimson);
 
             _cardBlue = BuildModuleCard("THEME", "BLUE", GetPreview("blue", "normal.cur"),
-                out _pillBlue, out _pillBlueTxt, (s, e) => { _cfg.theme = "blue"; RefreshUiState("BLUE_SELECTED"); }, 92);
+                out _pillBlue, out _pillBlueTxt, (s, e) => { _cfg.theme = "blue"; AnimateThemeSelector(1); RefreshUiState("BLUE_SELECTED"); }, 92);
             Grid.SetColumn(_cardBlue, 1);
             _cardBlue.Margin = new Thickness(0, 0, 6, 0);
             cards.Children.Add(_cardBlue);
 
             _cardInferno = BuildModuleCard("THEME", "INFERNO", GetPreview("inferno", "normal.cur"),
-                out _pillInferno, out _pillInfernoTxt, (s, e) => { _cfg.theme = "inferno"; RefreshUiState("INFERNO_SELECTED"); }, 92);
+                out _pillInferno, out _pillInfernoTxt, (s, e) => { _cfg.theme = "inferno"; AnimateThemeSelector(2); RefreshUiState("INFERNO_SELECTED"); }, 92);
             Grid.SetColumn(_cardInferno, 2);
             _cardInferno.Margin = new Thickness(0, 0, 6, 0);
             cards.Children.Add(_cardInferno);
 
             _cardSky = BuildModuleCard("THEME", "SKYFALL", GetPreview("sky", "normal.cur"),
-                out _pillSky, out _pillSkyTxt, (s, e) => { _cfg.theme = "sky"; RefreshUiState("SKYFALL_SELECTED"); }, 92);
+                out _pillSky, out _pillSkyTxt, (s, e) => { _cfg.theme = "sky"; AnimateThemeSelector(3); RefreshUiState("SKYFALL_SELECTED"); }, 92);
             Grid.SetColumn(_cardSky, 3);
             cards.Children.Add(_cardSky);
-            sp.Children.Add(cards);
+            cardsHost.Children.Add(cards);
+
+            var themeSelOverlay = new Canvas { IsHitTestVisible = false, Height = 92 };
+            int initThemeIdx = _cfg.theme == "blue" ? 1 : (_cfg.theme == "inferno" ? 2 : (_cfg.theme == "sky" ? 3 : 0));
+            _themeSelectorTx = new TranslateTransform(initThemeIdx * 103.5, 0);
+            themeSelOverlay.Children.Add(new Border
+            {
+                Width = 97.5,
+                Height = 92,
+                BorderBrush = B(ColCyan),
+                BorderThickness = new Thickness(1.6),
+                Background = B(C(14, 94, 240, 246)),
+                RenderTransform = _themeSelectorTx,
+                Effect = new DropShadowEffect { Color = ColCyan, BlurRadius = 10, ShadowDepth = 0, Opacity = 0.55 }
+            });
+            cardsHost.Children.Add(themeSelOverlay);
+            sp.Children.Add(cardsHost);
 
             // Compact Motion Controls Bar (Animation Toggle + Speed Cycle)
             var motionRow = new Grid { Margin = new Thickness(0, 6, 0, 0) };
@@ -1532,12 +1557,62 @@ namespace PKGlitchX
             return outer;
         }
 
+        private void AnimateThemeSelector(int idx)
+        {
+            if (_themeSelectorTx == null) return;
+            var anim = new DoubleAnimation(idx * 103.5, TimeSpan.FromMilliseconds(210))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            };
+            _themeSelectorTx.BeginAnimation(TranslateTransform.XProperty, anim);
+        }
+
+        private void AnimateSpeedSelector(int idx)
+        {
+            if (_speedSelectorTx != null)
+            {
+                var anim = new DoubleAnimation(idx * 103.5, TimeSpan.FromMilliseconds(210))
+                {
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                };
+                _speedSelectorTx.BeginAnimation(TranslateTransform.XProperty, anim);
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                bool sel = (i == idx);
+                if (_speedCardLabels[i] != null) _speedCardLabels[i].Foreground = B(sel ? ColCyan : ColWhite);
+                if (_speedCardSubs[i] != null)
+                {
+                    _speedCardSubs[i].Text = sel ? "SELECTED" : "SET";
+                    _speedCardSubs[i].Foreground = B(sel ? ColCyan : ColFaint);
+                }
+                if (_speedCards[i] != null)
+                {
+                    _speedCards[i].Background = MakeCardGradientBrush(sel);
+                    if (sel) PulseElement(_speedCards[i]);
+                }
+            }
+        }
+
+        private static void PulseElement(FrameworkElement el)
+        {
+            var st = new ScaleTransform(1.0, 1.0);
+            el.RenderTransformOrigin = new Point(0.5, 0.5);
+            el.RenderTransform = st;
+            var anim = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromMilliseconds(180) };
+            anim.KeyFrames.Add(new EasingDoubleKeyFrame(0.96, KeyTime.FromPercent(0.0)));
+            anim.KeyFrames.Add(new EasingDoubleKeyFrame(1.03, KeyTime.FromPercent(0.5)));
+            anim.KeyFrames.Add(new EasingDoubleKeyFrame(1.0, KeyTime.FromPercent(1.0)));
+            st.BeginAnimation(ScaleTransform.ScaleXProperty, anim);
+            st.BeginAnimation(ScaleTransform.ScaleYProperty, anim);
+        }
+
         private UIElement BuildMotionTab()
         {
             var sp = new StackPanel();
             sp.Children.Add(MakeText("ANIMATION & SPEED ENGINE", 12, FontWeights.Bold, ColTitleInk, _fontMain));
 
-            var toggleCard = new Border
+            _motionToggleCard = new Border
             {
                 BorderBrush = B(_cfg.animations ? ColCyan : C(120, 232, 66, 70)),
                 BorderThickness = new Thickness(1),
@@ -1554,7 +1629,7 @@ namespace PKGlitchX
             DockPanel.SetDock(info, Dock.Left);
             dp.Children.Add(info);
 
-            var pill = new Border
+            _motionTogglePill = new Border
             {
                 BorderBrush = B(_cfg.animations ? ColCyan : ColEdge),
                 BorderThickness = new Thickness(1),
@@ -1563,48 +1638,88 @@ namespace PKGlitchX
                 HorizontalAlignment = HorizontalAlignment.Right,
                 VerticalAlignment = VerticalAlignment.Center
             };
-            pill.Child = MakeText(_cfg.animations ? "ON" : "OFF", 11, FontWeights.Bold, _cfg.animations ? ColCyan : ColInk, _fontMono);
-            dp.Children.Add(pill);
-            toggleCard.Child = dp;
-            toggleCard.MouseLeftButtonUp += (s, e) =>
+            _motionTogglePillTxt = MakeText(_cfg.animations ? "ON" : "OFF", 11, FontWeights.Bold, _cfg.animations ? ColCyan : ColInk, _fontMono);
+            _motionTogglePill.Child = _motionTogglePillTxt;
+            dp.Children.Add(_motionTogglePill);
+            _motionToggleCard.Child = dp;
+            _motionToggleCard.MouseLeftButtonUp += (s, e) =>
             {
                 _cfg.animations = !_cfg.animations;
                 UpdateAnimTimer();
-                _tabBody.Content = BuildMotionTab();
+                _motionToggleCard.BorderBrush = B(_cfg.animations ? ColCyan : C(120, 232, 66, 70));
+                _motionToggleCard.Background = MakeCardGradientBrush(_cfg.animations);
+                _motionTogglePill.BorderBrush = B(_cfg.animations ? ColCyan : ColEdge);
+                _motionTogglePill.Background = B(_cfg.animations ? C(140, 16, 68, 72) : ColWell);
+                _motionTogglePillTxt.Text = _cfg.animations ? "ON" : "OFF";
+                _motionTogglePillTxt.Foreground = B(_cfg.animations ? ColCyan : ColInk);
+                PulseElement(_motionToggleCard);
                 RefreshUiState(_cfg.animations ? "ANIM_ON" : "ANIM_OFF");
             };
-            sp.Children.Add(toggleCard);
+            sp.Children.Add(_motionToggleCard);
 
             sp.Children.Add(MakeText("SPEED MULTIPLIER", 11, FontWeights.Bold, ColDim, _fontMono));
-            var spdGrid = new System.Windows.Controls.Primitives.UniformGrid { Columns = 4, Margin = new Thickness(0, 6, 0, 0) };
-            foreach (double val in new[] { 0.5, 1.0, 1.5, 2.0 })
+
+            var spdHost = new Grid { Margin = new Thickness(0, 6, 0, 0), Height = 68 };
+            var spdGrid = new Grid();
+            for (int c = 0; c < 4; c++) spdGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+            double[] speedSteps = { 0.5, 1.0, 1.5, 2.0 };
+            int initSpeedIdx = 1;
+            for (int i = 0; i < speedSteps.Length; i++)
             {
-                double v = val;
+                int idx = i;
+                double v = speedSteps[i];
                 bool sel = Math.Abs(_cfg.speed - v) < 0.05;
+                if (sel) initSpeedIdx = i;
+
                 var b = new Border
                 {
-                    BorderBrush = B(sel ? ColCyan : C(110, 232, 66, 70)),
-                    BorderThickness = new Thickness(sel ? 1.5 : 1),
+                    BorderBrush = B(C(110, 232, 66, 70)),
+                    BorderThickness = new Thickness(1),
                     Background = MakeCardGradientBrush(sel),
-                    Margin = new Thickness(0, 0, 6, 0),
-                    Padding = new Thickness(0, 16, 0, 16),
+                    Margin = i < 3 ? new Thickness(0, 0, 6, 0) : new Thickness(0),
+                    Padding = new Thickness(0, 14, 0, 14),
                     Cursor = Cursors.Hand,
                     Tag = "clickable"
                 };
-                var st = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
-                st.Children.Add(MakeText(string.Format("{0:0.0}X", v), 16, FontWeights.Bold, sel ? ColCyan : ColWhite, _fontMono, HorizontalAlignment.Center));
-                st.Children.Add(MakeText(sel ? "SELECTED" : "SET", 9.5, FontWeights.Bold, sel ? ColCyan : ColFaint, _fontMono, HorizontalAlignment.Center));
+                var st = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+                var lblVal = MakeText(string.Format("{0:0.0}X", v), 16, FontWeights.Bold, sel ? ColCyan : ColWhite, _fontMono, HorizontalAlignment.Center);
+                var lblSub = MakeText(sel ? "SELECTED" : "SET", 9.5, FontWeights.Bold, sel ? ColCyan : ColFaint, _fontMono, HorizontalAlignment.Center);
+                st.Children.Add(lblVal);
+                st.Children.Add(lblSub);
                 b.Child = st;
+                b.MouseEnter += (s, e) => { if (Math.Abs(_cfg.speed - v) >= 0.05) lblVal.Foreground = B(ColCyan); };
+                b.MouseLeave += (s, e) => { if (Math.Abs(_cfg.speed - v) >= 0.05) lblVal.Foreground = B(ColWhite); };
                 b.MouseLeftButtonUp += (s, e) =>
                 {
                     _cfg.speed = v;
                     UpdateAnimTimer();
-                    _tabBody.Content = BuildMotionTab();
+                    AnimateSpeedSelector(idx);
                     RefreshUiState(string.Format("SPEED_{0:0.0}X", v));
                 };
+                _speedCards[i] = b;
+                _speedCardLabels[i] = lblVal;
+                _speedCardSubs[i] = lblSub;
+                Grid.SetColumn(b, i);
                 spdGrid.Children.Add(b);
             }
-            sp.Children.Add(spdGrid);
+            spdHost.Children.Add(spdGrid);
+
+            var spdOverlay = new Canvas { IsHitTestVisible = false, Height = 68 };
+            _speedSelectorTx = new TranslateTransform(initSpeedIdx * 103.5, 0);
+            spdOverlay.Children.Add(new Border
+            {
+                Width = 97.5,
+                Height = 68,
+                BorderBrush = B(ColCyan),
+                BorderThickness = new Thickness(1.6),
+                Background = B(C(14, 94, 240, 246)),
+                RenderTransform = _speedSelectorTx,
+                Effect = new DropShadowEffect { Color = ColCyan, BlurRadius = 10, ShadowDepth = 0, Opacity = 0.55 }
+            });
+            spdHost.Children.Add(spdOverlay);
+
+            sp.Children.Add(spdHost);
             return sp;
         }
 
@@ -1950,6 +2065,8 @@ namespace PKGlitchX
 
             if (_tabIdx == 0)
             {
+                int themeIdx = isBlue ? 1 : (isInferno ? 2 : (isSky ? 3 : 0));
+                AnimateThemeSelector(themeIdx);
                 StyleModuleCard(_cardCrimson, _pillCrimson, _pillCrimsonTxt, isCrimson, isCrimson ? "ON" : "USE");
                 StyleModuleCard(_cardBlue, _pillBlue, _pillBlueTxt, isBlue, isBlue ? "ON" : "USE");
                 StyleModuleCard(_cardInferno, _pillInferno, _pillInfernoTxt, isInferno, isInferno ? "ON" : "USE");
