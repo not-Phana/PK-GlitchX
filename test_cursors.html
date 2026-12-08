@@ -346,26 +346,62 @@
       letter-spacing: 0.12em;
     }
 
-    /* Theme Switcher with Sliding Cyan Pill */
+    /* Theme Switcher with Chamfered Holo Slider & Cursor Badges */
     .theme-rail {
       position: relative;
       display: inline-flex;
-      gap: 4px;
-      padding: 4px;
-      background: var(--capri-well);
-      border: 1px solid rgba(232, 66, 70, 0.42);
+      gap: 6px;
+      padding: 5px 6px;
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(232, 66, 70, 0.045),
+          rgba(232, 66, 70, 0.045) 3px,
+          transparent 3px,
+          transparent 7px
+        ),
+        rgba(18, 8, 12, 0.94);
+      border: 1px solid rgba(232, 66, 70, 0.55);
+      box-shadow:
+        inset 0 0 18px rgba(0, 0, 0, 0.72),
+        0 0 18px rgba(232, 66, 70, 0.16);
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+      overflow: hidden;
     }
 
     .theme-slider {
       position: absolute;
-      top: 4px;
-      left: 4px;
-      height: calc(100% - 8px);
-      background: rgba(94, 240, 246, 0.13);
+      top: 5px;
+      left: 6px;
+      height: calc(100% - 10px);
+      background:
+        linear-gradient(135deg, var(--accent-glow), rgba(94, 240, 246, 0.14) 55%, rgba(16, 8, 12, 0.85));
       border: 1px solid var(--accent-2);
-      box-shadow: 0 0 14px var(--accent-glow);
-      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), width 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      border-bottom: 2px solid var(--accent-2);
+      clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+      box-shadow:
+        0 0 16px var(--accent-glow),
+        inset 0 0 12px rgba(94, 240, 246, 0.18);
+      transition:
+        transform 290ms cubic-bezier(0.34, 1.45, 0.64, 1),
+        width 290ms cubic-bezier(0.34, 1.45, 0.64, 1),
+        border-color 220ms ease,
+        box-shadow 220ms ease,
+        background 220ms ease;
       pointer-events: none;
+      overflow: hidden;
+    }
+
+    .theme-slider::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.35) 50%, transparent 75%);
+      transform: translateX(-130%);
+    }
+
+    .theme-slider.sweep::after {
+      animation: sliderSheen 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .theme-btn {
@@ -376,29 +412,73 @@
       gap: 7px;
       padding: 6px 12px;
       background: transparent;
-      border: none;
+      border: 1px solid transparent;
       color: var(--capri-dim);
       font-family: inherit;
       font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.1em;
       cursor: pointer;
-      transition: color 0.16s ease, transform 0.12s ease;
+      transition: color 0.16s ease, transform 0.14s ease, text-shadow 0.16s ease;
     }
 
-    .theme-btn:hover { color: var(--capri-white); }
-    .theme-btn.active { color: var(--accent-2); }
-    .theme-btn.pulse { animation: btnPop 210ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .theme-btn:hover {
+      color: var(--capri-white);
+      transform: translateY(-1px);
+    }
+
+    .theme-btn.active {
+      color: var(--accent-2);
+      text-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    .theme-btn.pulse { animation: btnPop 230ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    .theme-ico {
+      width: 16px;
+      height: 16px;
+      image-rendering: pixelated;
+      transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 180ms ease;
+      filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.9));
+    }
+
+    .theme-btn:hover .theme-ico {
+      transform: scale(1.22) rotate(-8deg);
+    }
+
+    .theme-btn.active .theme-ico {
+      transform: scale(1.16);
+      filter: drop-shadow(0 0 6px var(--accent-2));
+    }
 
     .dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
+      position: relative;
+      transition: transform 0.18s ease;
+    }
+    .theme-btn.active .dot {
+      transform: scale(1.25);
+      animation: corePulse 1.5s ease-in-out infinite;
     }
     .dot-crimson { background: #FF3B5C; box-shadow: 0 0 8px #FF3B5C; }
     .dot-blue    { background: #00A8FF; box-shadow: 0 0 8px #00A8FF; }
     .dot-inferno { background: #FF7A1A; box-shadow: 0 0 8px #FF7A1A; }
     .dot-sky     { background: #6E85FF; box-shadow: 0 0 8px #6E85FF; }
+
+    .rail-burst {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--accent-2);
+      box-shadow: 0 0 10px var(--accent-2);
+      transform: translate(-50%, -50%) scale(0.2);
+      pointer-events: none;
+      z-index: 1;
+      animation: railBurstOut 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
 
     /* Sub-nav Filter Tabs + Telemetry Bar */
     .control-bar {
@@ -764,6 +844,18 @@
       0%, 100% { opacity: 0.72; box-shadow: 0 0 8px rgba(232, 66, 70, 0.35); }
       50%      { opacity: 1; box-shadow: 0 0 16px rgba(94, 240, 246, 0.55); }
     }
+    @keyframes sliderSheen {
+      from { transform: translateX(-130%); }
+      to   { transform: translateX(130%); }
+    }
+    @keyframes corePulse {
+      0%, 100% { transform: scale(1.1); opacity: 0.85; }
+      50%      { transform: scale(1.45); opacity: 1; }
+    }
+    @keyframes railBurstOut {
+      from { transform: translate(-50%, -50%) scale(0.2); opacity: 0.9; }
+      to   { transform: translate(-50%, -50%) scale(12); opacity: 0; }
+    }
     @keyframes titleGlitch {
       0%, 92%, 100% { transform: translate(0, 0); text-shadow: 0 0 18px rgba(240, 90, 94, 0.32); }
       94% { transform: translate(-1.5px, 0); text-shadow: 2px 0 #5EF0F6, -2px 0 #E84246; }
@@ -816,15 +908,19 @@
             <div class="theme-rail" id="themeRail">
               <div class="theme-slider" id="themeSlider"></div>
               <button class="theme-btn active" data-theme="crimson" type="button">
+                <img class="theme-ico" src="./PK_Glitch_Cursors/normal.cur" alt="Crimson" />
                 <span class="dot dot-crimson"></span>CRIMSON
               </button>
               <button class="theme-btn" data-theme="blue" type="button">
+                <img class="theme-ico" src="./PK_Glitch_Cursors_Blue/normal.cur" alt="Cyber Blue" />
                 <span class="dot dot-blue"></span>CYBER BLUE
               </button>
               <button class="theme-btn" data-theme="inferno" type="button">
+                <img class="theme-ico" src="./PK_Glitch_Cursors_Inferno/normal.cur" alt="Inferno" />
                 <span class="dot dot-inferno"></span>INFERNO
               </button>
               <button class="theme-btn" data-theme="sky" type="button">
+                <img class="theme-ico" src="./PK_Glitch_Cursors_Sky/normal.cur" alt="Skyfall" />
                 <span class="dot dot-sky"></span>SKYFALL
               </button>
             </div>
@@ -939,6 +1035,7 @@
     const rebootBtn = document.getElementById("rebootBtn");
 
     const grid = document.getElementById("grid");
+    const themeRail = document.getElementById("themeRail");
     const themeSlider = document.getElementById("themeSlider");
     const tabUnderline = document.getElementById("tabUnderline");
     const themeStatusBadge = document.getElementById("themeStatusBadge");
@@ -1117,7 +1214,10 @@
         clickedBtn.classList.add("pulse");
       }
       const activeBtn = themeButtons.find((b) => b.dataset.theme === activeTheme);
-      moveSlider(themeSlider, activeBtn, 4);
+      moveSlider(themeSlider, activeBtn, 6);
+      themeSlider.classList.remove("sweep");
+      void themeSlider.offsetWidth;
+      themeSlider.classList.add("sweep");
       applySandboxCursors(cfg);
       renderGrid(0);
       const current = CURSORS.find((c) => c[0] === (pinnedFile || "normal.cur")) || CURSORS[0];
@@ -1126,7 +1226,15 @@
     }
 
     themeButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", (e) => {
+        const rect = themeRail.getBoundingClientRect();
+        const burst = document.createElement("span");
+        burst.className = "rail-burst";
+        burst.style.left = `${(e.clientX ? e.clientX - rect.left : btn.offsetLeft + btn.offsetWidth / 2)}px`;
+        burst.style.top = `${(e.clientY ? e.clientY - rect.top : rect.height / 2)}px`;
+        themeRail.appendChild(burst);
+        setTimeout(() => burst.remove(), 480);
+
         triggerPanelScan();
         applyTheme(btn.dataset.theme, btn);
       });
@@ -1147,7 +1255,7 @@
     rebootBtn.addEventListener("click", playBootSequence);
 
     window.addEventListener("resize", () => {
-      moveSlider(themeSlider, themeButtons.find((b) => b.dataset.theme === activeTheme), 4);
+      moveSlider(themeSlider, themeButtons.find((b) => b.dataset.theme === activeTheme), 6);
       moveSlider(tabUnderline, filterButtons.find((b) => b.dataset.filter === activeFilter), 0);
     });
 
@@ -1167,6 +1275,10 @@
 
     applyTheme("crimson", null);
     moveSlider(tabUnderline, filterButtons[0], 0);
+    requestAnimationFrame(() => {
+      moveSlider(themeSlider, themeButtons.find((b) => b.dataset.theme === activeTheme), 6);
+      moveSlider(tabUnderline, filterButtons.find((b) => b.dataset.filter === activeFilter), 0);
+    });
     playBootSequence();
   </script>
 </body>
