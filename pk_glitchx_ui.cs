@@ -13,6 +13,7 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
@@ -703,7 +704,9 @@ namespace PKGlitchX
         private TextBlock _ctaDesc;
         private Image _ctaImg;
         private TextBlock _statusText;
-        private Border[] _tabIndicators = new Border[4];
+        private Border _navSlider;
+        private TranslateTransform _navSliderTx;
+        private TranslateTransform _tabSlideTx;
         private StackPanel[] _tabButtons = new StackPanel[4];
 
         // Module card elements on Home view
@@ -1094,9 +1097,31 @@ namespace PKGlitchX
             {
                 int idx = i;
                 var cell = new Grid { Background = Brushes.Transparent, Cursor = Cursors.Hand, Tag = "clickable" };
-                cell.MouseLeftButtonUp += (s, e) => SwitchTab(idx);
-
                 var sp = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
+                cell.MouseLeftButtonUp += (s, e) => SwitchTab(idx);
+                cell.MouseEnter += (s, e) =>
+                {
+                    if (_tabIdx != idx)
+                    {
+                        foreach (UIElement el in sp.Children)
+                        {
+                            var tb = el as TextBlock;
+                            if (tb != null) tb.Foreground = B(ColWhite);
+                        }
+                    }
+                };
+                cell.MouseLeave += (s, e) =>
+                {
+                    if (_tabIdx != idx)
+                    {
+                        foreach (UIElement el in sp.Children)
+                        {
+                            var tb = el as TextBlock;
+                            if (tb != null) tb.Foreground = B(ColTitleInk);
+                        }
+                    }
+                };
+
                 var glyph = MakeText(tabGlyphs[i], 14, FontWeights.Bold, i == 0 ? ColCyan : ColTitleInk, _fontMain);
                 glyph.HorizontalAlignment = HorizontalAlignment.Center;
                 var lbl = MakeText(tabLabels[i], 10.5, FontWeights.Bold, i == 0 ? ColCyan : ColTitleInk, _fontMain);
@@ -1107,22 +1132,25 @@ namespace PKGlitchX
                 _tabButtons[i] = sp;
                 cell.Children.Add(sp);
 
-                var ind = new Border
-                {
-                    Height = 2.5,
-                    Width = 52,
-                    VerticalAlignment = VerticalAlignment.Bottom,
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    Background = B(ColCyan),
-                    Visibility = i == 0 ? Visibility.Visible : Visibility.Collapsed,
-                    Effect = new DropShadowEffect { Color = ColCyan, BlurRadius = 8, ShadowDepth = 0, Opacity = 0.85 }
-                };
-                _tabIndicators[i] = ind;
-                cell.Children.Add(ind);
-
                 Grid.SetColumn(cell, i + 1);
                 navGrid.Children.Add(cell);
             }
+
+            // Sliding glowing cyan indicator bar across the 4 tab columns
+            var navOverlay = new Canvas { IsHitTestVisible = false, VerticalAlignment = VerticalAlignment.Bottom, Height = 3 };
+            Grid.SetColumnSpan(navOverlay, 6);
+            _navSliderTx = new TranslateTransform(30 + 17.5, 0);
+            _navSlider = new Border
+            {
+                Height = 2.5,
+                Width = 52,
+                Background = B(ColCyan),
+                RenderTransform = _navSliderTx,
+                Effect = new DropShadowEffect { Color = ColCyan, BlurRadius = 9, ShadowDepth = 0, Opacity = 0.9 }
+            };
+            navOverlay.Children.Add(_navSlider);
+            navGrid.Children.Add(navOverlay);
+
             DockPanel.SetDock(navGrid, Dock.Top);
             layout.Children.Add(navGrid);
 
@@ -1139,7 +1167,8 @@ namespace PKGlitchX
             layout.Children.Add(bottomDock);
 
             // Center Tab Content
-            _tabBody = new ContentControl();
+            _tabSlideTx = new TranslateTransform(0, 0);
+            _tabBody = new ContentControl { RenderTransform = _tabSlideTx };
             layout.Children.Add(_tabBody);
 
             panelRoot.Children.Add(layout);
@@ -1159,7 +1188,7 @@ namespace PKGlitchX
             root.Children.Add(panelRoot);
 
             Content = root;
-            SwitchTab(0);
+            SwitchTab(0, false);
             RefreshUiState("READY");
         }
 
@@ -1816,8 +1845,9 @@ namespace PKGlitchX
             }
         }
 
-        private void SwitchTab(int idx)
+        private void SwitchTab(int idx, bool animate = true)
         {
+            int prevIdx = _tabIdx;
             _tabIdx = idx;
             string[] titles = { "HOME", "CURSORS", "MOTION", "SYSTEM" };
             if (_panelTitle != null) _panelTitle.Text = titles[idx];
@@ -1825,8 +1855,6 @@ namespace PKGlitchX
             for (int i = 0; i < 4; i++)
             {
                 bool active = (i == idx);
-                if (_tabIndicators[i] != null)
-                    _tabIndicators[i].Visibility = active ? Visibility.Visible : Visibility.Collapsed;
                 if (_tabButtons[i] != null)
                 {
                     foreach (UIElement el in _tabButtons[i].Children)
@@ -1834,6 +1862,34 @@ namespace PKGlitchX
                         var tb = el as TextBlock;
                         if (tb != null) tb.Foreground = B(active ? ColCyan : ColTitleInk);
                     }
+                    if (active && animate)
+                    {
+                        var nudge = new TranslateTransform(0, 2);
+                        _tabButtons[i].RenderTransform = nudge;
+                        var nAnim = new DoubleAnimation(2, 0, TimeSpan.FromMilliseconds(180))
+                        {
+                            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                        };
+                        nudge.BeginAnimation(TranslateTransform.YProperty, nAnim);
+                    }
+                }
+            }
+
+            double targetX = 30.0 + idx * 87.0 + 17.5;
+            if (_navSliderTx != null)
+            {
+                if (animate)
+                {
+                    var barAnim = new DoubleAnimation(targetX, TimeSpan.FromMilliseconds(220))
+                    {
+                        EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                    };
+                    _navSliderTx.BeginAnimation(TranslateTransform.XProperty, barAnim);
+                }
+                else
+                {
+                    _navSliderTx.BeginAnimation(TranslateTransform.XProperty, null);
+                    _navSliderTx.X = targetX;
                 }
             }
 
@@ -1841,6 +1897,21 @@ namespace PKGlitchX
             else if (idx == 1) _tabBody.Content = BuildCursorsTab();
             else if (idx == 2) _tabBody.Content = BuildMotionTab();
             else _tabBody.Content = BuildSystemTab();
+
+            if (animate && _tabBody != null && _tabSlideTx != null && idx != prevIdx)
+            {
+                double dir = idx > prevIdx ? 18.0 : -18.0;
+                var slideAnim = new DoubleAnimation(dir, 0.0, TimeSpan.FromMilliseconds(210))
+                {
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                };
+                var fadeAnim = new DoubleAnimation(0.15, 1.0, TimeSpan.FromMilliseconds(190))
+                {
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                };
+                _tabSlideTx.BeginAnimation(TranslateTransform.XProperty, slideAnim);
+                _tabBody.BeginAnimation(UIElement.OpacityProperty, fadeAnim);
+            }
 
             RefreshUiState(null);
         }
