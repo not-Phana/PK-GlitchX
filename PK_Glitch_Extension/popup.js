@@ -44,9 +44,17 @@
 
   const chips = Array.from(document.querySelectorAll(".chip"));
 
+  const popScan = document.getElementById("popScan");
   let currentHost = null;
   let waitTimer = null;
   let waitIdx = 0;
+
+  function triggerPopScan() {
+    if (!popScan) return;
+    popScan.classList.remove("active");
+    void popScan.offsetWidth;
+    popScan.classList.add("active");
+  }
 
   function normalizeTheme(theme) {
     return THEME_META[theme] ? theme : "crimson";
@@ -179,21 +187,25 @@
   });
 
   enabledToggle.addEventListener("change", () => {
+    triggerPopScan();
     chrome.storage.local.set({ enabled: enabledToggle.checked }, loadState);
   });
 
   animToggle.addEventListener("change", () => {
+    triggerPopScan();
     chrome.storage.local.set({ animations: animToggle.checked }, loadState);
   });
 
   [themeCrimson, themeBlue, themeInferno, themeSky].forEach((btn) => {
     btn.addEventListener("click", () => {
+      triggerPopScan();
       chrome.storage.local.set({ theme: btn.dataset.theme }, loadState);
     });
   });
 
   [modeAll, modeExtras].forEach((btn) => {
     btn.addEventListener("click", () => {
+      triggerPopScan();
       chrome.storage.local.set({ mode: btn.dataset.mode }, loadState);
     });
   });
@@ -234,6 +246,9 @@
   });
 
   resetBtn.addEventListener("click", () => {
+    triggerPopScan();
     chrome.storage.local.set(DEFAULTS, loadState);
   });
+
+  setTimeout(triggerPopScan, 70);
 })();

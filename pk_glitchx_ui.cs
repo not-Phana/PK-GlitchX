@@ -1095,14 +1095,20 @@ namespace PKGlitchX
                 Margin = new Thickness(0, 0, 10, 0)
             };
             var pillRow = new StackPanel { Orientation = Orientation.Horizontal };
-            pillRow.Children.Add(new TextBlock
+            var diamond = new TextBlock
             {
                 Text = "\u25C8 ",
                 FontSize = 11,
                 Foreground = B(ColCyan),
                 FontFamily = _fontMono,
                 VerticalAlignment = VerticalAlignment.Center
+            };
+            diamond.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(1.0, 0.35, TimeSpan.FromMilliseconds(950))
+            {
+                AutoReverse = true,
+                RepeatBehavior = RepeatBehavior.Forever
             });
+            pillRow.Children.Add(diamond);
             pillRow.Children.Add(MakeText("28 CUR", 11, FontWeights.Bold, ColLightCoral, _fontMono));
             countPill.Child = pillRow;
             topRight.Children.Add(countPill);
@@ -1146,6 +1152,7 @@ namespace PKGlitchX
                 var cell = new Grid { Background = Brushes.Transparent, Cursor = Cursors.Hand, Tag = "clickable" };
                 var sp = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
                 cell.MouseLeftButtonUp += (s, e) => SwitchTab(idx);
+                AttachCyberHover(sp, 1.06, -1.5);
                 cell.MouseEnter += (s, e) =>
                 {
                     if (_tabIdx != idx)
@@ -1320,7 +1327,8 @@ namespace PKGlitchX
                 Cursor = Cursors.Hand,
                 Effect = new DropShadowEffect { Color = ColCyan, BlurRadius = 10, ShadowDepth = 0, Opacity = 0.45 }
             };
-            applyBtn.Click += (s, e) => DoApply();
+            applyBtn.Click += (s, e) => { PulseElement(applyBtn); DoApply(); };
+            AttachCyberHover(applyBtn, 1.04, -1.5);
             Grid.SetColumn(applyBtn, 2);
             ctaGrid.Children.Add(applyBtn);
 
@@ -1407,6 +1415,14 @@ namespace PKGlitchX
             avStack.Children.Add(avFooter);
             _heroImg = new Image { Width = 50, Height = 50, Stretch = Stretch.Uniform };
             RenderOptions.SetBitmapScalingMode(_heroImg, BitmapScalingMode.HighQuality);
+            var heroFloatTx = new TranslateTransform(0, 0);
+            _heroImg.RenderTransform = heroFloatTx;
+            heroFloatTx.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-2.5, 2.5, TimeSpan.FromMilliseconds(1400))
+            {
+                AutoReverse = true,
+                RepeatBehavior = RepeatBehavior.Forever,
+                EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+            });
             avStack.Children.Add(_heroImg);
             avatarFrame.Child = avStack;
             Grid.SetColumn(avatarFrame, 0);
@@ -1432,14 +1448,20 @@ namespace PKGlitchX
             infoHead.Children.Add(_heroBadge);
             info.Children.Add(infoHead);
 
-            // Glowing Cyan Bar
-            info.Children.Add(new Rectangle
+            // Glowing Cyan Bar (subtle ambient pulse)
+            var heroBar = new Rectangle
             {
                 Height = 2,
                 Fill = B(ColCyan),
                 Margin = new Thickness(0, 5, 0, 7),
                 Effect = new DropShadowEffect { Color = ColCyan, BlurRadius = 6, ShadowDepth = 0, Opacity = 0.7 }
+            };
+            heroBar.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0.55, 1.0, TimeSpan.FromMilliseconds(1100))
+            {
+                AutoReverse = true,
+                RepeatBehavior = RepeatBehavior.Forever
             });
+            info.Children.Add(heroBar);
 
             // 2x2 Telemetry Specs
             var specGrid = new Grid();
@@ -1486,8 +1508,11 @@ namespace PKGlitchX
                 else if (_cfg.theme == "blue") _cfg.theme = "inferno";
                 else if (_cfg.theme == "inferno") _cfg.theme = "sky";
                 else _cfg.theme = "crimson";
+                PulseElement(_quickSwapBtn);
+                TriggerScanFlash(0, 320);
                 RefreshUiState("THEME_READY");
             };
+            AttachCyberHover(_quickSwapBtn, 1.03, -1.0);
             swapBar.Children.Add(_quickSwapBtn);
             Grid.SetRow(swapBar, 1);
             heroGrid.Children.Add(swapBar);
@@ -1581,6 +1606,7 @@ namespace PKGlitchX
             motionRow.Children.Add(_cardSpeed);
 
             sp.Children.Add(motionRow);
+            StaggerChildren(new UIElement[] { heroCard, modHead, cardsHost, motionRow }, 32);
             return sp;
         }
 
@@ -1784,14 +1810,76 @@ namespace PKGlitchX
             }
         }
 
+        private static void AttachCyberHover(FrameworkElement el, double scaleHover = 1.03, double liftY = -1.5)
+        {
+            var tg = new TransformGroup();
+            var sc = new ScaleTransform(1.0, 1.0);
+            var tx = new TranslateTransform(0.0, 0.0);
+            tg.Children.Add(sc);
+            tg.Children.Add(tx);
+            el.RenderTransformOrigin = new Point(0.5, 0.5);
+            el.RenderTransform = tg;
+
+            var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+            el.MouseEnter += (s, e) =>
+            {
+                sc.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(scaleHover, TimeSpan.FromMilliseconds(130)) { EasingFunction = ease });
+                sc.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(scaleHover, TimeSpan.FromMilliseconds(130)) { EasingFunction = ease });
+                tx.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(liftY, TimeSpan.FromMilliseconds(130)) { EasingFunction = ease });
+            };
+            el.MouseLeave += (s, e) =>
+            {
+                sc.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(150)) { EasingFunction = ease });
+                sc.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(150)) { EasingFunction = ease });
+                tx.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0.0, TimeSpan.FromMilliseconds(150)) { EasingFunction = ease });
+            };
+            el.MouseLeftButtonDown += (s, e) =>
+            {
+                sc.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.95, TimeSpan.FromMilliseconds(75)));
+                sc.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.95, TimeSpan.FromMilliseconds(75)));
+            };
+            el.MouseLeftButtonUp += (s, e) =>
+            {
+                sc.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(scaleHover, TimeSpan.FromMilliseconds(120)) { EasingFunction = ease });
+                sc.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(scaleHover, TimeSpan.FromMilliseconds(120)) { EasingFunction = ease });
+            };
+        }
+
+        private static void StaggerChildren(UIElement[] items, int stepMs = 35)
+        {
+            var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+            for (int i = 0; i < items.Length; i++)
+            {
+                if (items[i] == null) continue;
+                items[i].Opacity = 0.0;
+                items[i].BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0.0, 1.0, TimeSpan.FromMilliseconds(190))
+                {
+                    BeginTime = TimeSpan.FromMilliseconds(i * stepMs),
+                    EasingFunction = ease
+                });
+            }
+        }
+
         private static void PulseElement(FrameworkElement el)
         {
-            var st = new ScaleTransform(1.0, 1.0);
-            el.RenderTransformOrigin = new Point(0.5, 0.5);
-            el.RenderTransform = st;
+            ScaleTransform st = el.RenderTransform as ScaleTransform;
+            if (st == null && el.RenderTransform is TransformGroup)
+            {
+                var tg = (TransformGroup)el.RenderTransform;
+                foreach (Transform t in tg.Children)
+                {
+                    if (t is ScaleTransform) { st = (ScaleTransform)t; break; }
+                }
+            }
+            if (st == null)
+            {
+                st = new ScaleTransform(1.0, 1.0);
+                el.RenderTransformOrigin = new Point(0.5, 0.5);
+                el.RenderTransform = st;
+            }
             var anim = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromMilliseconds(180) };
-            anim.KeyFrames.Add(new EasingDoubleKeyFrame(0.96, KeyTime.FromPercent(0.0)));
-            anim.KeyFrames.Add(new EasingDoubleKeyFrame(1.03, KeyTime.FromPercent(0.5)));
+            anim.KeyFrames.Add(new EasingDoubleKeyFrame(0.95, KeyTime.FromPercent(0.0)));
+            anim.KeyFrames.Add(new EasingDoubleKeyFrame(1.05, KeyTime.FromPercent(0.5)));
             anim.KeyFrames.Add(new EasingDoubleKeyFrame(1.0, KeyTime.FromPercent(1.0)));
             st.BeginAnimation(ScaleTransform.ScaleXProperty, anim);
             st.BeginAnimation(ScaleTransform.ScaleYProperty, anim);
@@ -1832,6 +1920,7 @@ namespace PKGlitchX
             _motionTogglePill.Child = _motionTogglePillTxt;
             dp.Children.Add(_motionTogglePill);
             _motionToggleCard.Child = dp;
+            AttachCyberHover(_motionToggleCard, 1.02, -1.0);
             _motionToggleCard.MouseLeftButtonUp += (s, e) =>
             {
                 _cfg.animations = !_cfg.animations;
@@ -1878,6 +1967,7 @@ namespace PKGlitchX
                 st.Children.Add(lblVal);
                 st.Children.Add(lblSub);
                 b.Child = st;
+                AttachCyberHover(b, 1.04, -1.5);
                 b.MouseEnter += (s, e) => { if (Math.Abs(_cfg.speed - v) >= 0.05) lblVal.Foreground = B(ColCyan); };
                 b.MouseLeave += (s, e) => { if (Math.Abs(_cfg.speed - v) >= 0.05) lblVal.Foreground = B(ColWhite); };
                 b.MouseLeftButtonUp += (s, e) =>
@@ -1910,6 +2000,7 @@ namespace PKGlitchX
             spdHost.Children.Add(spdOverlay);
 
             sp.Children.Add(spdHost);
+            StaggerChildren(new UIElement[] { _motionToggleCard, spdHost }, 45);
             return sp;
         }
 
@@ -1951,7 +2042,7 @@ namespace PKGlitchX
             Grid.SetColumn(btnReset, 1);
             row.Children.Add(btnReset);
             sp.Children.Add(row);
-
+            StaggerChildren(new UIElement[] { infoBox, row }, 45);
             return sp;
         }
 
@@ -1970,6 +2061,7 @@ namespace PKGlitchX
             st.Children.Add(MakeText(title, 11.5, FontWeights.Bold, ColCyan, _fontMain));
             st.Children.Add(MakeText(sub, 10, FontWeights.Normal, ColDim, _fontMain));
             b.Child = st;
+            AttachCyberHover(b, 1.03, -1.5);
             b.MouseLeftButtonUp += onClick;
             return b;
         }
@@ -2037,7 +2129,8 @@ namespace PKGlitchX
 
             rootGrid.Children.Add(sp);
             card.Child = rootGrid;
-            card.MouseLeftButtonUp += onClick;
+            AttachCyberHover(card, 1.035, -1.5);
+            card.MouseLeftButtonUp += (s, e) => { TriggerScanFlash(0, 290); onClick(s, e); };
             return card;
         }
 
@@ -2086,6 +2179,7 @@ namespace PKGlitchX
             dp.Children.Add(pill);
 
             card.Child = dp;
+            AttachCyberHover(card, 1.02, -1.0);
             card.MouseLeftButtonUp += onClick;
             return card;
         }
@@ -2128,6 +2222,7 @@ namespace PKGlitchX
             dp.Children.Add(pill);
 
             card.Child = dp;
+            AttachCyberHover(card, 1.02, -1.0);
             card.MouseLeftButtonUp += onClick;
             return card;
         }
@@ -2276,6 +2371,7 @@ namespace PKGlitchX
             {
                 bool ok = CursorBackend.Apply(_cfg.theme, _cfg.animations, _cfg.speed);
                 _cfg.active = true;
+                TriggerScanFlash(0, 380);
                 RefreshUiState(ok ? ("APPLIED_" + _cfg.theme.ToUpperInvariant()) : "REG_UPDATED");
             }
             catch (Exception ex)
@@ -2290,6 +2386,7 @@ namespace PKGlitchX
             {
                 CursorBackend.RestoreDefaults();
                 _cfg.active = false;
+                TriggerScanFlash(0, 360);
                 RefreshUiState("RESTORED_DEFAULT");
             }
             catch (Exception ex)
@@ -2356,6 +2453,7 @@ namespace PKGlitchX
                 Tag = "clickable"
             };
             b.Child = MakeText(key, 10, FontWeights.Bold, ColDim, _fontMono, HorizontalAlignment.Center);
+            AttachCyberHover(b, 1.1, -1.0);
             b.MouseLeftButtonUp += onClick;
             return b;
         }
@@ -2377,6 +2475,7 @@ namespace PKGlitchX
                 Cursor = Cursors.Hand
             };
             b.Click += onClick;
+            AttachCyberHover(b, 1.05, -1.0);
             return b;
         }
 
@@ -2474,42 +2573,49 @@ namespace PKGlitchX
                 });
             }
 
+            TriggerScanFlash(110, 460);
+        }
+
+        private void TriggerScanFlash(int delayMs, int durationMs)
+        {
+            var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
             if (_bootScanWrap != null && _bootScanTx != null)
             {
                 var sweepEase = new CubicEase { EasingMode = EasingMode.EaseInOut };
                 _bootScanWrap.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimationUsingKeyFrames
                 {
-                    BeginTime = TimeSpan.FromMilliseconds(110),
+                    BeginTime = TimeSpan.FromMilliseconds(delayMs),
                     KeyFrames =
                     {
                         new LinearDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(0))),
-                        new LinearDoubleKeyFrame(0.95, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(80))),
-                        new LinearDoubleKeyFrame(0.90, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(360))),
-                        new LinearDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(460))),
+                        new LinearDoubleKeyFrame(0.95, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(durationMs * 0.17))),
+                        new LinearDoubleKeyFrame(0.90, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(durationMs * 0.78))),
+                        new LinearDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(durationMs))),
                     }
                 });
-                _bootScanTx.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-35, PanelH + 10, TimeSpan.FromMilliseconds(460))
+                _bootScanTx.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-35, PanelH + 10, TimeSpan.FromMilliseconds(durationMs))
                 {
-                    BeginTime = TimeSpan.FromMilliseconds(110),
+                    BeginTime = TimeSpan.FromMilliseconds(delayMs),
                     EasingFunction = sweepEase
                 });
             }
 
             if (_bootRimTrace != null)
             {
-                _bootRimTrace.BeginAnimation(Shape.StrokeDashOffsetProperty, new DoubleAnimation(0, -280, TimeSpan.FromMilliseconds(540))
+                int rimDur = durationMs + 80;
+                _bootRimTrace.BeginAnimation(Shape.StrokeDashOffsetProperty, new DoubleAnimation(0, -280, TimeSpan.FromMilliseconds(rimDur))
                 {
-                    BeginTime = TimeSpan.FromMilliseconds(90),
+                    BeginTime = TimeSpan.FromMilliseconds(Math.Max(0, delayMs - 20)),
                     EasingFunction = ease
                 });
                 _bootRimTrace.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimationUsingKeyFrames
                 {
-                    BeginTime = TimeSpan.FromMilliseconds(90),
+                    BeginTime = TimeSpan.FromMilliseconds(Math.Max(0, delayMs - 20)),
                     KeyFrames =
                     {
                         new LinearDoubleKeyFrame(0.95, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(30))),
-                        new LinearDoubleKeyFrame(0.85, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(400))),
-                        new LinearDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(540))),
+                        new LinearDoubleKeyFrame(0.85, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(rimDur * 0.74))),
+                        new LinearDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(rimDur))),
                     }
                 });
             }

@@ -75,6 +75,8 @@
       justify-content: space-between;
       align-items: center;
       padding: 10px 0 8px;
+      transform-origin: center top;
+      animation: spineBoot 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .spine-tick {
       width: 8px;
@@ -99,6 +101,8 @@
       min-width: 0;
       padding: 1.5px;
       background: #e84246;
+      transform-origin: center top;
+      animation: panelBoot 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
       clip-path: polygon(
         0 0,
         calc(100% - 14px) 0,
@@ -131,6 +135,23 @@
         calc(100% - 18px) 100%,
         0 100%
       );
+      overflow: hidden;
+    }
+
+    .pop-scan {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -28px;
+      height: 24px;
+      pointer-events: none;
+      z-index: 30;
+      opacity: 0;
+      background: linear-gradient(180deg, transparent 0%, rgba(94, 240, 246, 0.16) 70%, #5ef0f6 100%);
+      box-shadow: 0 3px 12px rgba(94, 240, 246, 0.55);
+    }
+    .pop-scan.active {
+      animation: popSweep 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     /* Header */
@@ -158,6 +179,7 @@
       height: 26px;
       margin-top: 3px;
       object-fit: contain;
+      animation: floatLogo 2.4s ease-in-out infinite;
     }
     .logo-tag {
       width: 100%;
@@ -190,6 +212,7 @@
       background: #5ef0f6;
       box-shadow: 0 0 8px rgba(94, 240, 246, 0.7);
       margin-top: 4px;
+      animation: pulseBar 2.1s ease-in-out infinite;
     }
     .pill {
       font-size: 9.5px;
@@ -202,6 +225,10 @@
       background: rgba(12, 42, 46, 0.55);
       box-shadow: 0 0 8px rgba(94, 240, 246, 0.25);
       white-space: nowrap;
+      animation: pillGlow 1.9s ease-in-out infinite;
+    }
+    .pill.off {
+      animation: none;
     }
     .pill::before { content: "\25C8  "; font-size: 9px; }
     .pill.off {
@@ -240,7 +267,15 @@
           transparent 7px
         ),
         linear-gradient(to bottom, rgba(110, 22, 34, 0.36), rgba(40, 8, 14, 0.52));
+      opacity: 0;
+      transform: translateY(6px);
+      animation: cardIn 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
+    .card:nth-of-type(3) { animation-delay: 35ms; }
+    .card:nth-of-type(4) { animation-delay: 70ms; }
+    .card:nth-of-type(5) { animation-delay: 105ms; }
+    .card:nth-of-type(6) { animation-delay: 140ms; }
+    .card:nth-of-type(7) { animation-delay: 175ms; }
 
     .sec-hdr {
       display: flex;
@@ -331,14 +366,15 @@
       letter-spacing: 0.04em;
       text-transform: uppercase;
       cursor: pointer;
-      transition: 0.12s ease;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease;
     }
     .seg-btn.row-btn {
       flex-direction: row;
       padding: 5px 6px;
       font-size: 10px;
     }
-    .seg-btn:hover { border-color: #5ef0f6; color: #5ef0f6; }
+    .seg-btn:hover { border-color: #5ef0f6; color: #5ef0f6; transform: translateY(-1.5px) scale(1.03); }
+    .seg-btn:active { transform: scale(0.94); }
     .seg-btn.active {
       border-color: #5ef0f6;
       color: #5ef0f6;
@@ -419,9 +455,10 @@
       font-weight: 800;
       font-family: Consolas, monospace;
       cursor: pointer;
-      transition: 0.12s;
+      transition: transform 0.12s ease, border-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
     }
-    .chip:hover { color: #5ef0f6; border-color: #5ef0f6; }
+    .chip:hover { color: #5ef0f6; border-color: #5ef0f6; transform: translateY(-1px) scale(1.04); }
+    .chip:active { transform: scale(0.94); }
     .chip.active {
       border-color: #5ef0f6;
       color: #5ef0f6;
@@ -440,13 +477,15 @@
       padding: 5px 2px;
       border: 1px solid rgba(232, 66, 70, 0.45);
       background: #1a0b10;
-      transition: 0.12s ease;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
     }
     .pad:hover {
       border-color: #5ef0f6;
       background: rgba(16, 68, 74, 0.35);
       box-shadow: 0 0 10px rgba(94, 240, 246, 0.25);
+      transform: translateY(-2px) scale(1.05);
     }
+    .pad:hover img { transform: scale(1.12); transition: transform 0.14s ease; }
     .pad img { width: 22px; height: 22px; image-rendering: pixelated; }
     .pad-lbl { font-size: 8.5px; font-weight: 800; letter-spacing: 0.06em; color: #ffb3ac; font-family: Consolas, monospace; }
     .pad:hover .pad-lbl { color: #5ef0f6; }
@@ -488,13 +527,46 @@
       border-color: #5ef0f6;
       color: #5ef0f6;
       box-shadow: 0 0 8px rgba(94, 240, 246, 0.24);
+      transform: translateY(-1px) scale(1.03);
     }
+    .btn:active:not(:disabled) { transform: scale(0.95); }
     .btn.paused {
       border-color: #ff5f58;
       color: #5ef0f6;
       background: rgba(232, 66, 70, 0.20);
     }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    @keyframes spineBoot {
+      from { opacity: 0; transform: scaleY(0.1); }
+      to   { opacity: 1; transform: scaleY(1); }
+    }
+    @keyframes panelBoot {
+      from { opacity: 0; transform: scaleY(0.94) translateY(8px); }
+      to   { opacity: 1; transform: scaleY(1) translateY(0); }
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes popSweep {
+      0%   { top: -26px; opacity: 0; }
+      18%  { opacity: 0.95; }
+      85%  { opacity: 0.9; }
+      100% { top: 105%; opacity: 0; }
+    }
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-2px); }
+    }
+    @keyframes pulseBar {
+      0%, 100% { opacity: 0.65; }
+      50%      { opacity: 1; }
+    }
+    @keyframes pillGlow {
+      0%, 100% { box-shadow: 0 0 6px rgba(94, 240, 246, 0.2); }
+      50%      { box-shadow: 0 0 13px rgba(94, 240, 246, 0.52); }
+    }
   </style>
 </head>
 <body>
@@ -506,6 +578,7 @@
 
     <div class="panel-wrap">
       <div class="hud-shell">
+        <div class="pop-scan" id="popScan"></div>
         <div class="hdr">
           <div class="logo-frame">
             <img class="logo" src="icons/icon48.png" alt="PK GlitchX" />

@@ -119,6 +119,7 @@
       letter-spacing: 0.1em;
       color: var(--capri-head);
       text-shadow: 0 0 18px rgba(240, 90, 94, 0.32);
+      animation: titleGlitch 4.8s infinite;
     }
 
     .head-rule {
@@ -149,6 +150,7 @@
       height: 12px;
       background: var(--capri-edge);
       box-shadow: 0 0 10px rgba(232, 66, 70, 0.45);
+      animation: pulseGlow 1.9s ease-in-out infinite;
     }
 
     .reboot-btn {
@@ -470,6 +472,7 @@
       width: 30px;
       height: 30px;
       image-rendering: pixelated;
+      animation: floatIcon 2.2s ease-in-out infinite;
     }
 
     .tele-info {
@@ -536,7 +539,23 @@
       user-select: none;
       overflow: hidden;
       clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
-      transition: border-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+      transition: border-color 0.14s ease, transform 0.12s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+      opacity: 0;
+      animation: cardCascade 240ms cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0ms) forwards;
+      transform-style: preserve-3d;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 30%, rgba(94, 240, 246, 0.14) 50%, transparent 70%);
+      transform: translateX(-120%);
+      pointer-events: none;
+    }
+
+    .card:hover::after {
+      animation: holoSweep 460ms ease-out forwards;
     }
 
     .card:hover {
@@ -729,6 +748,28 @@
       from { transform: translate(-50%, -50%) scale(0.3); opacity: 0.95; }
       to   { transform: translate(-50%, -50%) scale(14); opacity: 0; }
     }
+    @keyframes cardCascade {
+      from { opacity: 0; transform: translateY(10px) scale(0.95); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes holoSweep {
+      from { transform: translateX(-120%); }
+      to   { transform: translateX(120%); }
+    }
+    @keyframes floatIcon {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-2.5px); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.72; box-shadow: 0 0 8px rgba(232, 66, 70, 0.35); }
+      50%      { opacity: 1; box-shadow: 0 0 16px rgba(94, 240, 246, 0.55); }
+    }
+    @keyframes titleGlitch {
+      0%, 92%, 100% { transform: translate(0, 0); text-shadow: 0 0 18px rgba(240, 90, 94, 0.32); }
+      94% { transform: translate(-1.5px, 0); text-shadow: 2px 0 #5EF0F6, -2px 0 #E84246; }
+      96% { transform: translate(1.5px, 0); text-shadow: -2px 0 #5EF0F6, 2px 0 #E84246; }
+      98% { transform: translate(0, 0); text-shadow: 0 0 18px rgba(240, 90, 94, 0.32); }
+    }
   </style>
 </head>
 <body class="theme-crimson">
@@ -920,6 +961,14 @@
       return `./${themeCfg.dir}/${file}`;
     }
 
+    function triggerPanelScan() {
+      bootRim.classList.remove("active");
+      bootScan.classList.remove("active");
+      void panelWrap.offsetWidth;
+      bootRim.classList.add("active");
+      bootScan.classList.add("active");
+    }
+
     function playBootSequence() {
       [headBlock, spineEl, panelWrap].forEach((el) => el.classList.remove("booted"));
       bootRim.classList.remove("active");
@@ -928,10 +977,7 @@
       headBlock.classList.add("booted");
       spineEl.classList.add("booted");
       panelWrap.classList.add("booted");
-      setTimeout(() => {
-        bootRim.classList.add("active");
-        bootScan.classList.add("active");
-      }, 95);
+      setTimeout(triggerPanelScan, 95);
     }
 
     function moveSlider(el, target, offsetLeft) {
@@ -989,10 +1035,11 @@
       }
 
       grid.innerHTML = "";
-      for (const [file, fallback, hs, kind, cat] of list) {
+      list.forEach(([file, fallback, hs, kind, cat], idx) => {
         const card = document.createElement("div");
         card.className = "card" + (pinnedFile === file ? " pinned" : "");
         card.dataset.file = file;
+        card.style.setProperty("--stagger", `${idx * 16}ms`);
         card.style.cursor = `url("./${cfg.dir}/${file}"), ${fallback}`;
 
         const isAni = cat === "ani";
@@ -1020,6 +1067,17 @@
           updateTelemetry(file, hs, fallback, isAni ? "ANI_LOOP" : "ACTIVE_HOVER");
         });
 
+        card.addEventListener("mousemove", (e) => {
+          const r = card.getBoundingClientRect();
+          const rx = ((e.clientY - r.top) / r.height - 0.5) * -9;
+          const ry = ((e.clientX - r.left) / r.width - 0.5) * 9;
+          card.style.transform = `perspective(500px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) translateY(-2px)`;
+        });
+
+        card.addEventListener("mouseleave", () => {
+          card.style.transform = "";
+        });
+
         card.addEventListener("click", (e) => {
           pinnedFile = file;
           document.querySelectorAll(".card.pinned").forEach((el) => el.classList.remove("pinned"));
@@ -1042,7 +1100,7 @@
         });
 
         grid.appendChild(card);
-      }
+      });
     }
 
     function applyTheme(themeKey, clickedBtn) {
@@ -1068,7 +1126,10 @@
     }
 
     themeButtons.forEach((btn) => {
-      btn.addEventListener("click", () => applyTheme(btn.dataset.theme, btn));
+      btn.addEventListener("click", () => {
+        triggerPanelScan();
+        applyTheme(btn.dataset.theme, btn);
+      });
     });
 
     filterButtons.forEach((btn) => {
